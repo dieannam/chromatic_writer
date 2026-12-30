@@ -513,11 +513,16 @@
     .export-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; font: 12px Tahoma, sans-serif; color: #000; }
     .export-row label { margin-right: auto; }
     @media (min-width: 640px) { .tpl-strip { grid-template-columns: repeat(5, 1fr); grid-auto-flow: row; } }
-    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px; }
-    @media (min-width: 640px) { .video-grid { grid-template-columns: repeat(3, 1fr); } }
+    .video-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 639px) { .video-grid .tpl-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+    @media (min-width: 640px) { .video-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
     .video-grid .tpl-card { align-items: flex-start; text-align: left; }
     .video-status-row[hidden], .export-row[hidden] { display: none; }
     .fx-box { font: 12px Tahoma, sans-serif; color: #000; }
+    .audio-box .export-row { margin-bottom: 6px; }
+    .audio-box label, .audio-box select { min-width: 0; max-width: 100%; }
+    .audio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .audio-grid input { width: 100%; min-width: 0; margin: 2px 0 0; }
     .fx-box summary { cursor: pointer; margin-bottom: 6px; }
     .theme-box > * + * { margin-top: 8px; }
     .theme-dots { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -614,9 +619,19 @@
           <summary>Tùy chỉnh hiệu ứng lật</summary>
           <select id="videoEffect" class="xp-select" aria-label="Hiệu ứng lật"></select>
         </details>
+        <details class="fx-box audio-box" id="videoAudioBox">
+          <summary>Âm thanh</summary>
+          <div class="export-row"><label><input type="checkbox" id="videoSound"> Kèm âm thanh</label><label>Decode <select id="videoDecodeSfx" class="xp-select"></select></label><label>Encode <select id="videoEncodeSfx" class="xp-select"></select></label><label>Khóa <select id="videoLockSfx" class="xp-select"></select></label><label>Thang âm <select id="videoToneScale" class="xp-select"></select></label><button type="button" class="xp-btn" id="btnHearDecode">♪ Nghe Decode</button><button type="button" class="xp-btn" id="btnHearEncode">♪ Nghe Encode</button></div>
+          <div class="audio-grid">
+            <label>Âm lượng: <output id="videoVolumeOut"></output><input type="range" id="videoVolume" min="0" max="100" step="1"></label>
+            <label>Cao độ: <output id="videoPitchOut"></output><input type="range" id="videoPitch" min="-6" max="6" step="1"></label>
+            <label>Độ ấm: <output id="videoWarmthOut"></output><input type="range" id="videoWarmth" min="0" max="100" step="1"></label>
+            <label>Độ vang: <output id="videoReverbOut"></output><input type="range" id="videoReverb" min="0" max="60" step="1"></label>
+          </div>
+        </details>
         <details class="fx-box">
           <summary>Tùy chọn xuất video</summary>
-          <div class="export-row"><label><input type="checkbox" id="videoSound" checked> Kèm âm thanh</label><label>Âm lượng <input type="range" id="videoVolume" min="0" max="100" value="55" style="width:90px"></label><label>Chú giải <select id="videoLegendMode" class="xp-select"><option value="full" selected>Đầy đủ</option><option value="used">Chỉ ký tự đang dùng</option><option value="none">Ẩn</option></select></label><label>Kịch bản <select id="videoFlow" class="xp-select"><option value="loop">Màu → Chữ → Màu</option><option value="reveal">Màu → Chữ</option><option value="encode">Chữ → Màu</option></select></label><label>Giữ chữ <select id="videoHold" class="xp-select"><option value="short">Ngắn (1.0s)</option><option value="auto" selected>Chuẩn (tự động)</option><option value="long">Lâu (3.8s)</option></select></label><label>FPS <select id="videoFps" class="xp-select"><option value="30">30fps</option><option value="60" selected>60fps</option></select></label><label>Độ phân giải <select id="videoScale" class="xp-select"><option value="1">100%</option><option value="0.75">75%</option></select></label></div>
+          <div class="export-row"><label>Chú giải <select id="videoLegendMode" class="xp-select"><option value="full" selected>Đầy đủ</option><option value="used">Chỉ ký tự đang dùng</option><option value="none">Ẩn</option></select></label><label>Kịch bản <select id="videoFlow" class="xp-select"><option value="loop">Màu → Chữ → Màu</option><option value="reveal">Màu → Chữ</option><option value="encode">Chữ → Màu</option></select></label><label>Giữ chữ <select id="videoHold" class="xp-select"><option value="short">Ngắn (1.0s)</option><option value="auto" selected>Chuẩn (tự động)</option><option value="long">Lâu (3.8s)</option></select></label><label>FPS <select id="videoFps" class="xp-select"><option value="30">30fps</option><option value="60" selected>60fps</option></select></label><label>Độ phân giải <select id="videoScale" class="xp-select"><option value="1">100%</option><option value="0.75">75%</option></select></label></div>
         </details>
         <div class="export-row" id="videoActions">
           <span id="videoNote"></span>
@@ -1598,7 +1613,7 @@
         Object.assign(stage, { y, h: bottom - y - foot });
         if (th.custom && !clear) fill(ctx, t.stage, stage.x, stage.y, stage.w, stage.h);
         const m = th.custom ? 24 : 0;
-        drawArt(ctx, rawText, { x: stage.x + m, y: stage.y + m, w: stage.w - m * 2, h: stage.h - m * 2 }, 110, th.barOutline);
+        if (!skipArt) drawArt(ctx, rawText, { x: stage.x + m, y: stage.y + m, w: stage.w - m * 2, h: stage.h - m * 2 }, 110, th.barOutline);
         drawByTag(ctx, right, bottom - (showLegend ? 58 : 8), t.ink, muted, th.accent);
         if (opts.page) paintText(ctx, opts.page, x, bottom - (showLegend ? 58 : 8), t.ink, 14, { weight: 700 });
         if (showLegend) drawMicroKey(ctx, x, bottom - 30, w, t, groups);
@@ -1919,11 +1934,272 @@
     btnClear.addEventListener("click", clearAll);
     btnReset.addEventListener("click", clearAll);
     const $ = (id) => document.getElementById(id);
+    // ===== AUDIO CORE =====
+    const AUDIO_KEY = "chromatic_audio_v1";
+    const AUDIO_STATE = { enabled: true, decode: "auto", encode: "same", lock: "auto", scale: "fmaj9", volume: 0.55, pitch: 0, warmth: 0.6, reverb: 0.2 };
+    try { Object.assign(AUDIO_STATE, JSON.parse(localStorage.getItem(AUDIO_KEY)) || {}); } catch (e) { /* mặc định */ }
+    function saveAudioState() {
+      try { localStorage.setItem(AUDIO_KEY, JSON.stringify(AUDIO_STATE)); } catch (e) { /* bỏ qua */ }
+    }
+    const audioLimit = (v, a, b, d) => (Number.isFinite(Number(v)) ? Math.max(a, Math.min(b, Number(v))) : d);
+    const audioPitch = (semis) => Math.pow(2, audioLimit(semis, -24, 24, 0) / 12);
+
+    const AudioBus = {
+      ctx: null, session: null, lowpass: null, dry: null, wet: null, master: null, speakerGain: null, recordGain: null,
+      pinkNoiseBuffer: null, roomImpulse: null, activeNodes: [],
+      init(context) {
+        if (this.ctx) return true;
+        try {
+          const c = context || new (window.AudioContext || window.webkitAudioContext)();
+          const rate = c.sampleRate;
+          const noise = c.createBuffer(1, rate, rate), d = noise.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, top = 0;
+          for (let i = 0; i < d.length; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99765 * b0 + white * 0.099046;
+            b1 = 0.963 * b1 + white * 0.2965164;
+            b2 = 0.57 * b2 + white * 1.0526913;
+            d[i] = b0 + b1 + b2 + white * 0.1848;
+            top = Math.max(top, Math.abs(d[i]));
+          }
+          for (let i = 0; i < d.length; i++) d[i] /= top;
+          const room = c.createBuffer(2, Math.ceil(rate * 0.42), rate);
+          for (let ch = 0; ch < 2; ch++) {
+            const r = room.getChannelData(ch);
+            let low = 0;
+            for (let i = 0; i < r.length; i++) {
+              low += 0.22 * (Math.random() * 2 - 1 - low);
+              r[i] = low * Math.exp(-i / (rate * 0.09));
+            }
+          }
+          const lowpass = c.createBiquadFilter(), verb = c.createConvolver(), comp = c.createDynamicsCompressor();
+          lowpass.type = "lowpass";
+          lowpass.Q.value = 0.5;
+          verb.buffer = room;
+          comp.threshold.value = -16;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.004;
+          comp.release.value = 0.14;
+          const [dry, wet, master, speakerGain, recordGain] = [0, 1, 2, 3, 4].map(() => c.createGain());
+          lowpass.connect(dry);
+          lowpass.connect(verb);
+          verb.connect(wet);
+          dry.connect(comp);
+          wet.connect(comp);
+          comp.connect(master);
+          master.connect(speakerGain);
+          master.connect(recordGain);
+          speakerGain.connect(c.destination);
+          Object.assign(this, { ctx: c, lowpass, dry, wet, master, speakerGain, recordGain, pinkNoiseBuffer: noise, roomImpulse: room });
+          this.newSession();
+          this.update();
+          return true;
+        } catch (e) { return false; }
+      },
+      unlock() {
+        return this.resume();
+      },
+      resume() {
+        if (!this.init()) return Promise.resolve(false);
+        if (this.ctx.state === "running") return Promise.resolve(true);
+        return this.ctx.resume().then(() => this.ctx.state === "running", () => false);
+      },
+      update() {
+        if (!this.ctx) return;
+        const warm = audioLimit(AUDIO_STATE.warmth, 0, 1, 0.6), rev = audioLimit(AUDIO_STATE.reverb, 0, 0.6, 0.2);
+        this.lowpass.frequency.value = 1400 * Math.pow(7200 / 1400, warm);
+        this.wet.gain.value = rev;
+        this.dry.gain.value = 1 - rev;
+        this.master.gain.value = audioLimit(AUDIO_STATE.volume, 0, 1, 0.55);
+      },
+      newSession() {
+        this.session = this.ctx.createGain();
+        this.session.connect(this.lowpass);
+      },
+      voice(at, o) {
+        const c = this.ctx, src = o.noise ? c.createBufferSource() : c.createOscillator();
+        const filter = c.createBiquadFilter(), env = c.createGain(), end = at + o.attack + o.dur;
+        if (o.noise) {
+          src.buffer = this.pinkNoiseBuffer;
+          src.loop = true;
+        } else {
+          src.type = o.wave;
+          src.frequency.setValueAtTime(o.freq, at);
+          if (o.freqTo) src.frequency.exponentialRampToValueAtTime(o.freqTo, end);
+        }
+        filter.type = o.filter;
+        filter.Q.value = o.q;
+        filter.frequency.setValueAtTime(o.cut, at);
+        if (o.cutTo) filter.frequency.exponentialRampToValueAtTime(o.cutTo, end);
+        env.gain.setValueAtTime(0, at);
+        env.gain.linearRampToValueAtTime(o.peak, at + o.attack);
+        env.gain.exponentialRampToValueAtTime(0.0001, end);
+        const chain = [filter, env];
+        if (c.createStereoPanner) {
+          const pan = c.createStereoPanner();
+          pan.pan.value = audioLimit(o.pan, -0.5, 0.5, 0);
+          chain.push(pan);
+        }
+        chain.reduce((from, to) => (from.connect(to), to), src);
+        chain[chain.length - 1].connect(this.session);
+        this.activeNodes.push(src);
+        src.onended = () => {
+          src.disconnect();
+          chain.forEach((n) => n.disconnect());
+          const i = this.activeNodes.indexOf(src);
+          if (i >= 0) this.activeNodes.splice(i, 1);
+        };
+        if (o.noise) src.start(at, Math.random()); else src.start(at);
+        src.stop(end + 0.02);
+      }
+    };
+
+    function stopAllAudio() {
+      if (!AudioBus.ctx) return;
+      const t = AudioBus.ctx.currentTime, old = AudioBus.session;
+      old.gain.setValueAtTime(1, t);
+      old.gain.linearRampToValueAtTime(0, t + 0.015);
+      AudioBus.activeNodes.forEach((src) => { try { src.stop(t + 0.02); } catch (e) { /* đã dừng */ } });
+      AudioBus.activeNodes = [];
+      AudioBus.newSession();
+      setTimeout(() => old.disconnect(), 100);
+    }
+
+    const AUDIO_SCALES = {
+      fmaj9: [174.61, 196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25, 659.25],
+      pentatonic: [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99],
+      "lofi-min9": [220, 261.63, 293.66, 329.63, 392, 493.88, 523.25, 587.33],
+      mono: [329.63]
+    };
+
+    function pickNoteFreq(scaleId, cell, pitchSemis = 0) {
+      const scale = AUDIO_SCALES[scaleId] || AUDIO_SCALES.fmaj9;
+      const group = GROUPS.findIndex((g) => g.items.includes(cell.key));
+      const size = Math.ceil(scale.length / 2);
+      // GROUPS: 0 = chữ (trung), 1 = số (trầm), 2 = ký hiệu (cao)
+      const start = group === 1 ? 0 : group === 2 ? scale.length - size : Math.floor((scale.length - size) / 2);
+      return scale[start + ((cell.idx || 0) % size)] * audioPitch(pitchSemis);
+    }
+
+    // n = noise qua bộ lọc, t = oscillator sine/triangle; d = trễ, to = trượt tần số
+    function audioKit(bus, when, opts, pitched) {
+      const { pan = 0, gain = 1, isEncode = false } = opts;
+      const level = 3 * gain * (isEncode ? 0.8 : 1), bright = isEncode ? 0.8 : 1;
+      const m = audioPitch(AUDIO_STATE.pitch), k = pitched ? 1 : m;
+      return {
+        f: opts.freq || 329.63 * m,
+        n(cut, dur, peak, { type = "bandpass", q = 1, d = 0, a = 0.002, to } = {}) {
+          bus.voice(when + d, { noise: true, filter: type, cut: cut * k * bright, cutTo: to && to * k * bright, q, dur, peak: peak * level, attack: a, pan });
+        },
+        t(freq, dur, peak, { wave = "sine", d = 0, a = 0.003, to, lp = 5000 } = {}) {
+          bus.voice(when + d, { wave, freq: freq * (pitched ? 1 : m), freqTo: to && to * (pitched ? 1 : m), filter: "lowpass", cut: lp * bright, q: 0.5, dur, peak: peak * level, attack: a, pan });
+        }
+      };
+    }
+
+    const SOUND_LIBRARY = (() => {
+      const lib = {};
+      const add = (group, id, label, recipe, pitched = false) => {
+        lib[id] = { group, label, play: (bus, when, opts = {}) => recipe(audioKit(bus, when, opts, pitched)) };
+      };
+      const LP = "lowpass", TRI = "triangle";
+
+      let g = "Giấy & Thẻ";
+      add(g, "paper-flip", "Lật giấy", (s) => { s.n(1300, 0.05, 1.1, { q: 1.3, a: 0.008, to: 1900 }); s.t(175, 0.025, 0.25, { to: 90 }); });
+      add(g, "card-flick", "Búng thẻ bài", (s) => { s.n(2400, 0.012, 1.3, { q: 1.6 }); s.n(1500, 0.02, 0.7, { d: 0.018 }); });
+      add(g, "page-turn", "Giở trang sách", (s) => { s.n(600, 0.14, 0.8, { q: 0.8, a: 0.07, to: 2200 }); s.n(1400, 0.04, 0.5, { d: 0.17 }); });
+      add(g, "book-close", "Khép sách", (s) => { s.n(500, 0.07, 1.2, { type: LP }); s.t(110, 0.16, 0.5, { to: 55 }); });
+      add(g, "stamp-thud", "Đóng dấu mộc", (s) => { s.t(160, 0.09, 0.55, { to: 70 }); s.n(900, 0.025, 0.8, { q: 0.7 }); s.n(300, 0.05, 0.6, { type: LP, d: 0.012 }); });
+
+      g = "Phím & Cơ khí êm";
+      add(g, "mech-thock", "Phím cơ Thock", (s) => { s.n(700, 0.022, 1.0, { type: LP }); s.t(210, 0.05, 0.4, { to: 130, lp: 900 }); });
+      add(g, "mech-tactile", "Phím cơ Tactile", (s) => { s.n(1900, 0.008, 0.9, { q: 2 }); s.n(900, 0.02, 0.9, { d: 0.014 }); s.t(260, 0.025, 0.2, { to: 180 }); });
+      add(g, "laptop-key", "Phím Laptop", (s) => { s.n(2100, 0.01, 0.8, { q: 0.8 }); s.n(800, 0.012, 0.4, { type: LP }); });
+      add(g, "typewriter", "Máy đánh chữ", (s) => { s.n(950, 0.014, 1.3, { q: 1.5 }); s.n(2600, 0.008, 0.5, { d: 0.008, q: 3 }); s.t(145, 0.035, 0.35, { to: 72 }); });
+      add(g, "camera-shutter", "Màn trập máy ảnh", (s) => { s.n(2300, 0.014, 1.0, { q: 1.4 }); s.n(1200, 0.03, 1.0, { d: 0.055 }); s.t(190, 0.03, 0.2, { d: 0.055, to: 110 }); });
+      add(g, "magnetic-snap", "Nam châm khít", (s) => { s.n(3000, 0.006, 0.8, { q: 2 }); s.t(520, 0.045, 0.25, { to: 260 }); s.t(120, 0.06, 0.35, { d: 0.006, to: 80 }); });
+      add(g, "cassette-click", "Nút Cassette", (s) => { s.n(800, 0.018, 1.1, { q: 2.5 }); s.n(450, 0.035, 1.0, { d: 0.04, q: 1.8 }); s.t(95, 0.05, 0.3, { d: 0.04 }); });
+
+      g = "Pop & Mộc";
+      add(g, "soft-pop", "Pop mềm", (s) => { s.t(240, 0.07, 0.4, { to: 480, lp: 1800 }); });
+      add(g, "bubble-pop", "Bong bóng nước", (s) => { s.t(380, 0.055, 0.32, { to: 1150, a: 0.006 }); s.n(1800, 0.008, 0.3, { d: 0.055 }); });
+      add(g, "wood-tap", "Gõ gỗ nhỏ", (s) => { s.t(820, 0.035, 0.28, { to: 620 }); s.t(330, 0.05, 0.25, { to: 260 }); s.n(1500, 0.007, 0.7); });
+      add(g, "bamboo-tok", "Ống tre", (s) => { s.t(540, 0.1, 0.3, { to: 505 }); s.t(1470, 0.04, 0.07); s.n(540, 0.04, 1.0, { q: 8 }); });
+      add(g, "finger-snap", "Búng tay êm", (s) => { s.n(2000, 0.008, 0.9, { q: 1.2 }); s.n(1400, 0.06, 0.8, { d: 0.009, q: 2.5 }); });
+      add(g, "water-drop", "Giọt nước", (s) => { s.t(900, 0.03, 0.14, { to: 500 }); s.t(600, 0.11, 0.3, { d: 0.035, to: 1300, a: 0.008 }); });
+
+      g = "Nhạc cụ mộc";
+      add(g, "felt-piano", "Felt Piano", (s) => { s.t(s.f, 0.42, 0.28, { a: 0.007, lp: 1900 }); s.t(s.f * 2, 0.22, 0.04, { wave: TRI, a: 0.007, lp: 1900 }); s.n(1200, 0.006, 0.35, { type: LP }); }, true);
+      add(g, "kalimba", "Kalimba", (s) => { s.t(s.f * 2, 0.38, 0.22); s.t(s.f * 11.8, 0.035, 0.025, { lp: 8000 }); s.n(2500, 0.006, 0.4, { q: 2 }); }, true);
+      add(g, "wood-marimba", "Marimba gỗ", (s) => { s.t(s.f, 0.26, 0.32, { lp: 1900 }); s.t(s.f * 4, 0.05, 0.06); s.n(900, 0.008, 0.5, { type: LP }); }, true);
+      add(g, "rhodes-pluck", "Rhodes mềm", (s) => { s.t(s.f, 0.5, 0.24, { a: 0.012, lp: 2200 }); s.t(s.f * 1.003, 0.5, 0.1, { a: 0.012 }); s.t(s.f * 3, 0.12, 0.035, { lp: 2600 }); }, true);
+      add(g, "glass-chime", "Chuông gốm / Kính mờ", (s) => { s.t(s.f * 2, 0.45, 0.13, { a: 0.01, lp: 2800 }); s.t(s.f * 5.4, 0.18, 0.025, { a: 0.01, lp: 3600 }); s.n(1900, 0.009, 0.35, { q: 1.3 }); }, true);
+      add(g, "nylon-pluck", "Gảy dây Nylon", (s) => { s.t(s.f, 0.34, 0.26, { wave: TRI, lp: 1500 }); s.t(s.f * 2, 0.14, 0.07, { lp: 1800 }); s.n(1700, 0.01, 0.45); }, true);
+
+      g = "Chất liệu & Không khí";
+      add(g, "brush-swipe", "Quét cọ / giấy", (s) => { s.n(550, 0.16, 0.5, { q: 0.7, a: 0.06, to: 1500 }); });
+      add(g, "soft-shaker", "Shaker cát êm", (s) => { s.n(3600, 0.04, 0.55, { q: 0.9, a: 0.015 }); s.n(3000, 0.05, 0.4, { d: 0.065, a: 0.012 }); });
+      return lib;
+    })();
+
+    const LOCK_SOUNDS = (() => {
+      const chord = (freqs, dur, lp, peak) => (bus, when, opts = {}) => {
+        const s = audioKit(bus, when, opts, false);
+        freqs.forEach((f, i) => {
+          s.t(f, dur, peak, { d: i * 0.018, a: 0.03, lp });
+          s.t(f, dur * 0.6, peak * 0.22, { wave: "triangle", d: i * 0.018, a: 0.02, lp: lp * 0.7 });
+        });
+      };
+      const reuse = (id) => (bus, when, opts) => SOUND_LIBRARY[id].play(bus, when, opts);
+      return {
+        auto: { label: "Theo mẫu" },
+        "rhodes-chord": { label: "Hợp âm Rhodes Fmaj9 ấm", play: chord([174.61, 220, 261.63, 329.63, 392], 0.75, 2000, 0.1) },
+        "glass-chord": { label: "Hợp âm kính dịu", play: chord([349.23, 440, 659.25], 0.8, 2600, 0.12) },
+        "book-thud": { label: "Khép sách trầm", play: reuse("book-close") },
+        "shutter-click": { label: "Chốt màn trập", play: reuse("camera-shutter") },
+        none: { label: "Tắt" }
+      };
+    })();
+
+    const TEMPLATE_AUDIO_MAP = {
+      "editorial-flip": { decode: "paper-flip", encode: "wood-tap", lock: "book-thud" },
+      "kinetic-wave": { decode: "felt-piano", encode: "wood-marimba", lock: "rhodes-chord" },
+      "optical-scan": { decode: "brush-swipe", encode: "glass-chime", lock: "glass-chord" },
+      "thermal-roll": { decode: "typewriter", encode: "paper-flip", lock: "book-thud" },
+      "louvre-blinds": { decode: "card-flick", encode: "bamboo-tok", lock: "book-thud" },
+      "curtain-elastic": { decode: "soft-pop", encode: "magnetic-snap", lock: "shutter-click" },
+      "scatter-magnet": { decode: "kalimba", encode: "magnetic-snap", lock: "glass-chord" },
+      "radial-iris": { decode: "camera-shutter", encode: "mech-thock", lock: "rhodes-chord" }
+    };
+
+    function resolveAudioChoice(templateId) {
+      const map = TEMPLATE_AUDIO_MAP[templateId] || TEMPLATE_AUDIO_MAP["editorial-flip"];
+      const { decode: d, encode: e, lock: l } = AUDIO_STATE;
+      const decode = d === "none" || SOUND_LIBRARY[d] ? d : map.decode;
+      const encode = e === "same" ? decode : e === "none" || SOUND_LIBRARY[e] ? e : map.encode;
+      const lock = LOCK_SOUNDS[l] && l !== "auto" ? l : map.lock;
+      return { decode, encode, lock };
+    }
+
+    // Trả về false nếu tắt tiếng, id không phát được hoặc không có Web Audio
+    function playSoundNow(id, opts = {}) {
+      const entry = SOUND_LIBRARY[id] || LOCK_SOUNDS[id];
+      if (!AUDIO_STATE.enabled || !entry || !entry.play || !AudioBus.init()) return false;
+      AudioBus.update();
+      const play = () => entry.play(AudioBus, AudioBus.ctx.currentTime + 0.005, opts);
+      if (AudioBus.ctx.state === "running") play();
+      else {
+        const asked = performance.now();
+        AudioBus.resume().then((ok) => { if (ok && performance.now() - asked < 300) play(); });
+      }
+      return true;
+    }
+    // ===== /AUDIO CORE =====
     const videoModal = $("videoModal"), videoCanvas = $("videoPreviewCanvas"), videoRatio = $("videoRatio");
     const videoSpeed = $("videoSpeed"), videoSync = $("videoSync"), videoEffect = $("videoEffect"), btnVideoRec = $("btnVideoRec");
     const videoFlow = $("videoFlow"), videoHold = $("videoHold"), videoFps = $("videoFps"), videoScale = $("videoScale");
     const SPEEDS = { fast: 0.7, normal: 1, slow: 1.4 };
-    const MIMES = ["video/mp4;codecs=avc1.64002a", "video/mp4;codecs=avc1.4d002a", "video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    const MIMES = ["video/mp4;codecs=avc1.64002a,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
     const V = { raf: 0, timer: 0, playing: false, start: 0, offset: 0, rec: null, stream: null, scene: null, template: "editorial-flip" };
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const ease = (p) => p * p * (3 - 2 * p);
@@ -2022,6 +2298,55 @@
           ctx.restore();
         }
       },
+      thermal: {
+        label: "Thermal Roll",
+        dy: () => 0,
+        draw(ctx, c, from, to, p, y) {
+          const { x, w, h } = c;
+          ctx.save();
+          ctx.drawImage(from, x, y);
+          ctx.beginPath();
+          ctx.rect(x, y, w, h * ease(clamp(p / 0.68, 0, 1)));
+          ctx.clip();
+          ctx.drawImage(to, x, y);
+          ctx.restore();
+          if (p > 0.68 && p < 0.88) {
+            ctx.save();
+            ctx.globalAlpha = 0.3;
+            ctx.drawImage(to, x - 3, y);
+            ctx.drawImage(to, x + 3, y);
+            fill(ctx, "#2563eb", x - 3, y, 3, h);
+            fill(ctx, "#64748b", x, y + h, w, 3);
+            fill(ctx, "#dc2626", x + w, y, 3, h);
+            ctx.restore();
+          }
+        }
+      },
+      iris: {
+        label: "Aperture Iris",
+        dy: () => 0,
+        draw(ctx, c, from, to, p, y) {
+          const { x, w, h } = c, closing = to === V.scene.patterns[c.key];
+          const radius = Math.hypot(w, h) / 2 * (closing ? 1 - ease(p) : ease(p));
+          ctx.save();
+          ctx.drawImage(closing ? to : from, x, y);
+          ctx.beginPath();
+          ctx.rect(x, y, w, h);
+          ctx.clip();
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(x + w / 2, y + h / 2, radius, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(closing ? from : to, x, y);
+          ctx.restore();
+          ctx.strokeStyle = V.scene.theme.accent;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(x + w / 2, y + h / 2, radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      },
       cipher: {
         label: "Cipher Decode",
         dy: () => 0,
@@ -2071,6 +2396,55 @@
           for (let y = stage.y + 40; y < stage.y + stage.h; y += 40) fill(ctx, th.stageGrid, stage.x, y, stage.w, 1);
         },
         overlay: drawScan
+      },
+      "thermal-roll": {
+        label: "Thermal Barcode",
+        desc: "In nhiệt từng dòng, đầu in quét ngang.",
+        image: "pure", cipher: 0.8, lock: 1,
+        decode: { effect: "thermal", rank: (c) => c.y * 10000 + c.x },
+        encode: { effect: "thermal", rank: (c) => c.y * 10000 + c.x },
+        overlay(ctx, s, t) {
+          const { T, cells, theme: th } = s;
+          const key = t >= T.encode ? "encode" : "decode";
+          let head = null;
+          cells.forEach((c) => {
+            const p = (t - c[key]) / T.flip;
+            if (p > 0 && p < 1 && (!head || c[key] > head.c[key])) head = { c, p };
+          });
+          if (!head) return;
+          const { c, p } = head;
+          const row = cells.filter((o) => o.y === c.y);
+          const a = Math.min(...row.map((o) => o.x)) - 8, b = Math.max(...row.map((o) => o.x + o.w)) + 8;
+          ctx.save();
+          ctx.globalAlpha = 0.75 * Math.min(1, p * 6, (1 - p) * 6);
+          fill(ctx, th.accent, a, c.y + c.h * ease(clamp(p / 0.68, 0, 1)) - 1, b - a, 2);
+          ctx.restore();
+        }
+      },
+      "radial-iris": {
+        label: "Aperture Iris",
+        desc: "Khẩu độ mở từ tâm, khép từ biên.",
+        image: "pure", cipher: 0.8, lock: 1,
+        decode: { effect: "iris", linear: true, rank: (c) => Math.hypot(c.side, c.vert) },
+        encode: { effect: "iris", linear: true, rank: (c) => -Math.hypot(c.side, c.vert) },
+        overlay(ctx, s, t) {
+          const { stage, T, theme: th } = s;
+          ctx.save();
+          ctx.globalAlpha = 0.45 + 0.25 * Math.sin(Math.PI * t / T.total) ** 2;
+          ctx.strokeStyle = th.accent;
+          ctx.lineWidth = 1;
+          [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([dx, dy]) => {
+            const x = (dx > 0 ? stage.x : stage.x + stage.w) + dx * 20;
+            const y = (dy > 0 ? stage.y : stage.y + stage.h) + dy * 20;
+            ctx.beginPath();
+            ctx.moveTo(x - dx * 8, y);
+            ctx.lineTo(x + dx * 16, y);
+            ctx.moveTo(x, y - dy * 8);
+            ctx.lineTo(x, y + dy * 16);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
       }
     };
     // Rèm chớp chỉ dùng cho lượt đóng của Optical Scan, không nằm trong danh sách ghi đè.
@@ -2297,216 +2671,61 @@
       fill(ctx, th.accent, stage.x, stage.y + stage.h - 2, stage.w * t / T.total, 2);
     }
 
-    // Âm thanh tổng hợp: nguồn -> compressor -> master -> (loa, dest khi ghi)
-    const VIDEO_AUDIO = {
-      ctx: null, input: null, session: null, comp: null, master: null, speaker: null, dest: null, noise: null, activeNodes: [],
-      unlock() {
-        try {
-          if (!this.ctx) {
-            const c = new (window.AudioContext || window.webkitAudioContext)();
-            const rate = c.sampleRate;
-            const pink = c.createBuffer(1, rate, rate), d = pink.getChannelData(0);
-            let b0 = 0, b1 = 0, b2 = 0, top = 0;
-            for (let i = 0; i < d.length; i++) {
-              const white = Math.random() * 2 - 1;
-              b0 = 0.99765 * b0 + white * 0.099046;
-              b1 = 0.963 * b1 + white * 0.2965164;
-              b2 = 0.57 * b2 + white * 1.0526913;
-              d[i] = b0 + b1 + b2 + white * 0.1848;
-              top = Math.max(top, Math.abs(d[i]));
-            }
-            for (let i = 0; i < d.length; i++) d[i] /= top;
-            const room = c.createBuffer(2, Math.ceil(rate * 0.4), rate);
-            for (let ch = 0; ch < 2; ch++) {
-              const r = room.getChannelData(ch);
-              let low = 0;
-              for (let i = 0; i < r.length; i++) {
-                low += 0.25 * (Math.random() * 2 - 1 - low);
-                r[i] = low * Math.exp(-i / (rate * 0.09));
-              }
-            }
-            const input = c.createBiquadFilter(), verb = c.createConvolver(), dry = c.createGain(), wet = c.createGain();
-            input.type = "lowpass";
-            input.frequency.value = 3400;
-            input.Q.value = 0.5;
-            verb.buffer = room;
-            dry.gain.value = 0.82;
-            wet.gain.value = 0.18;
-            this.comp = c.createDynamicsCompressor();
-            this.comp.threshold.value = -16;
-            this.comp.ratio.value = 4;
-            this.comp.attack.value = 0.004;
-            this.comp.release.value = 0.14;
-            this.master = c.createGain();
-            this.speaker = c.createGain();
-            input.connect(dry);
-            input.connect(verb);
-            verb.connect(wet);
-            dry.connect(this.comp);
-            wet.connect(this.comp);
-            this.comp.connect(this.master);
-            this.master.connect(this.speaker);
-            this.speaker.connect(c.destination);
-            this.noise = pink;
-            this.input = input;
-            this.ctx = c;
-            this.newSession();
-            this.volume();
-          }
-          if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
-        } catch (e) { /* silent */ }
-      },
-      newSession() {
-        this.session = this.ctx.createGain();
-        this.session.connect(this.input);
-      },
-      volume() {
-        if (this.ctx) this.master.gain.value = $("videoSound").checked ? $("videoVolume").value / 100 : 0;
-      },
-      // o: type ("noise" or oscillator), f, f2 (pitch glide), ft/fc/fc2/q (filter), dur, peak, attack, pan
-      voice(at, o) {
-        const c = this.ctx, g = c.createGain(), chain = [];
-        const isNoise = o.type === "noise", attack = o.attack || 0.002, end = at + attack + o.dur;
-        const src = isNoise ? c.createBufferSource() : c.createOscillator();
-        if (isNoise) {
-          src.buffer = this.noise;
-          src.loop = true;
-        } else {
-          src.type = o.type;
-          src.frequency.setValueAtTime(o.f, at);
-          if (o.f2) src.frequency.exponentialRampToValueAtTime(o.f2, end);
-        }
-        if (o.ft) {
-          const f = c.createBiquadFilter();
-          f.type = o.ft;
-          f.frequency.setValueAtTime(o.fc, at);
-          if (o.fc2) f.frequency.linearRampToValueAtTime(o.fc2, end);
-          f.Q.value = o.q || 0.5;
-          chain.push(f);
-        }
-        g.gain.setValueAtTime(0.0001, at);
-        g.gain.linearRampToValueAtTime(o.peak, at + attack);
-        g.gain.exponentialRampToValueAtTime(0.0001, end);
-        chain.push(g);
-        if (c.createStereoPanner) {
-          const pan = c.createStereoPanner();
-          pan.pan.value = o.pan || 0;
-          chain.push(pan);
-        }
-        chain.reduce((from, to) => (from.connect(to), to), src);
-        chain[chain.length - 1].connect(this.session);
-        this.activeNodes.push(src);
-        src.onended = () => {
-          src.disconnect();
-          chain.forEach((n) => n.disconnect());
-          const i = this.activeNodes.indexOf(src);
-          if (i >= 0) this.activeNodes.splice(i, 1);
-        };
-        if (isNoise) src.start(at, Math.random()); else src.start(at);
-        src.stop(end + 0.02);
-      },
-      play(cue, at) {
-        const { kind, n, pan, gain, enc, grp } = cue;
-        const v = (o) => this.voice(at, { ...o, pan, peak: o.peak * gain });
-        const hit = (fc, q, dur, peak, ft = "bandpass") => v({ type: "noise", ft, fc, q, dur, peak });
-        const wood = (f, f2, dur, lp, peak) => v({ type: "sine", f, f2, dur, ft: "lowpass", fc: lp, peak });
-        const jit = (n * 137) % 451;
-        if (kind === "flip") {
-          hit(1100 + jit, 1.3, 0.012, 1.1);
-          wood(175, 88, 0.024, 850, 0.45);
-        } else if (kind === "felt") {
-          wood(120, 62, 0.11, 420, 0.32);
-          hit(600, 0.5, 0.025, 0.3, "lowpass");
-        } else if (kind === "marimba") {
-          const scale = [174.61, 196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25, 659.25];
-          const [lo, len] = [[3, 5], [0, 4], [6, 4]][grp];
-          const f = scale[lo + (n % len)], dur = 0.28 + (n % 5) * 0.035;
-          const soft = enc ? 0.7 : 1, lp = enc ? 1100 : 1900;
-          v({ type: "sine", f, dur, attack: 0.007, ft: "lowpass", fc: lp, peak: 0.3 * soft });
-          v({ type: "triangle", f: f * 2, dur, attack: 0.007, ft: "lowpass", fc: lp, peak: 0.036 * soft });
-          hit(1200, 0.5, 0.006, 0.3 * soft, "lowpass");
-        } else if (kind === "glass") {
-          hit(1650 + jit, 1.3, 0.009, 0.55);
-          v({ type: "sine", f: [698.46, 880, 1046.5, 1174.66][n % 4], dur: 0.14, attack: 0.01, ft: "lowpass", fc: 2400, peak: 0.07 });
-        } else if (kind === "chord") {
-          [349.23, 440, 659.25].forEach((f) => {
-            v({ type: "sine", f, dur: 0.7, attack: 0.03, ft: "lowpass", fc: 2400, peak: 0.13 });
-            v({ type: "triangle", f, dur: 0.45, attack: 0.02, ft: "lowpass", fc: 1400, peak: 0.03 });
-          });
-        } else if (kind === "sweep") {
-          v({ type: "noise", ft: "bandpass", fc: enc ? 850 : 550, fc2: enc ? 550 : 850, q: 0.7, dur: cue.dur * 0.65, attack: cue.dur * 0.35, peak: 0.038 });
-        } else if (kind === "type") {
-          hit(750 + jit % 300, 1.2, 0.012, 1.0);
-          wood(145, 72, 0.03, 700, 0.4);
-        } else if (kind === "latch") {
-          hit(620, 1.4, 0.03, 0.6);
-          wood(145, 72, 0.09, 500, 0.3);
-        }
-      },
-      stop() {
-        if (this.ctx) {
-          const t = this.ctx.currentTime, old = this.session;
-          old.gain.setValueAtTime(1, t);
-          old.gain.linearRampToValueAtTime(0, t + 0.015);
-          this.activeNodes.forEach((src) => { try { src.stop(t + 0.02); } catch (e) { /* ended */ } });
-          this.activeNodes = [];
-          this.newSession();
-          setTimeout(() => old.disconnect(), 100);
-        }
-        if (this.dest) {
-          try { this.master.disconnect(this.dest); } catch (e) { /* detached */ }
-          this.dest = null;
-        }
-        if (this.speaker) this.speaker.gain.value = 1;
-      }
-    };
-
-    function buildCues(s, id) {
-      const { cells, T } = s, cues = [];
-      if (!cells.length) return cues;
+    function buildAudioCues(scene) {
+      if (!AUDIO_STATE.enabled || !scene.cells.length) return [];
+      const { cells, T, stage } = scene, choice = resolveAudioChoice(V.template), cues = [];
       const density = cells.length > 25 ? Math.max(0.45, Math.sqrt(25 / cells.length)) : 1;
-      const add = (t, kind, extra) => { if (t >= 0 && t <= T.total) cues.push({ t, kind, n: 0, pan: 0, gain: density, enc: false, grp: 0, key: false, ...extra }); };
-      const kind = id === "kinetic-wave" ? "marimba" : id === "optical-scan" ? "glass" : id === "typewriter-roll" ? "type" : "flip";
-      cells.forEach((c) => ["decode", "encode"].forEach((phase) => add(c[phase] + T.flip, kind, {
-        n: kind === "marimba" ? Math.round(c.x / c.w) : c.idx,
-        pan: clamp(c.side / (s.stage.w / 2), -1, 1) * 0.55,
-        enc: phase === "encode",
-        grp: Math.max(0, GROUPS.findIndex((g) => g.items.includes(c.key)))
-      })));
-      const lockKind = { "editorial-flip": "felt", "optical-scan": "chord", "typewriter-roll": "latch" }[id];
-      if (lockKind) add(T.lock <= T.total ? T.lock : T.plain, lockKind, { key: true, gain: 1 });
-      const keys = cues.filter((c) => c.key);
+      const inRange = (t) => t >= 0 && t <= T.total;
+      cells.forEach((c) => ["decode", "encode"].forEach((phase) => {
+        const time = c[phase] + T.flip, id = choice[phase];
+        if (id !== "none" && inRange(time)) cues.push({ time, id, freq: pickNoteFreq(AUDIO_STATE.scale, c, AUDIO_STATE.pitch), pan: clamp(c.side / (stage.w / 2), -1, 1) * 0.5, gain: density, isEncode: phase === "encode" });
+      }));
+      // Kịch bản "Màu → Chữ" không có lượt khóa: chốt khi giải mã xong
+      const lockAt = T.lock <= T.total ? T.lock : T.plain;
+      const lock = choice.lock !== "none" && inRange(lockAt) ? { time: lockAt, id: choice.lock, pan: 0, gain: 1, isEncode: false } : null;
       let last = -1;
-      const out = cues.sort((a, b) => a.t - b.t).filter((c) => {
-        if (!c.key && (c.t - last < 0.048 || keys.some((k) => Math.abs(k.t - c.t) < 0.048))) return false;
-        last = c.t;
+      const out = cues.sort((a, b) => a.time - b.time).filter((c) => {
+        if (c.time - last < 0.042 || (lock && Math.abs(lock.time - c.time) < 0.042)) return false;
+        last = c.time;
         return true;
       });
-      if (id === "optical-scan") {
-        const dur = (cells.length - 1) * T.stagger + T.flip;
-        [T.decode, T.encode].forEach((t, i) => {
-          if (t >= 0 && t < T.total) out.push({ t, kind: "sweep", n: 0, pan: 0, gain: 1, enc: i === 1, grp: 0, key: true, dur });
-        });
-      }
-      return out.sort((a, b) => a.t - b.t);
+      if (lock) out.push(lock);
+      return out.sort((a, b) => a.time - b.time);
+    }
+
+    function playCue(cue, at) {
+      const entry = SOUND_LIBRARY[cue.id] || LOCK_SOUNDS[cue.id];
+      if (entry && entry.play) entry.play(AudioBus, at, cue);
     }
 
     // Con trỏ cue cho review: mỗi cue chỉ bắn 1 lần mỗi vòng
     function seekCues(t) {
-      V.scene.cues = V.scene.cues || buildCues(V.scene, V.template);
-      V.cuePtr = V.scene.cues.findIndex((c) => c.t >= t);
+      V.scene.cues = V.scene.cues || buildAudioCues(V.scene);
+      V.cuePtr = V.scene.cues.findIndex((c) => c.time >= t);
       if (V.cuePtr < 0) V.cuePtr = V.scene.cues.length;
       V.lastT = t;
     }
 
     function fireCues(t) {
-      if (t < V.lastT) V.cuePtr = 0;
-      V.lastT = t;
-      const a = VIDEO_AUDIO, cues = V.scene.cues;
-      while (V.cuePtr < cues.length && cues[V.cuePtr].t <= t) {
-        const cue = cues[V.cuePtr++];
-        if (t - cue.t < 0.1 && $("videoSound").checked && a.ctx && a.ctx.state === "running") a.play(cue, a.ctx.currentTime);
+      if (t < V.lastT) {
+        stopAllAudio();
+        V.cuePtr = 0;
       }
+      V.lastT = t;
+      const cues = V.scene.cues;
+      while (V.cuePtr < cues.length && cues[V.cuePtr].time <= t) {
+        const cue = cues[V.cuePtr++];
+        if (t - cue.time < 0.1 && AudioBus.ctx && AudioBus.ctx.state === "running") playCue(cue, AudioBus.ctx.currentTime);
+      }
+    }
+
+    function releaseRecordAudio() {
+      if (V.dest) {
+        try { AudioBus.recordGain.disconnect(); } catch (e) { /* đã ngắt */ }
+        V.dest.stream.getTracks().forEach((tr) => tr.stop());
+        V.dest = null;
+      }
+      if (AudioBus.speakerGain) AudioBus.speakerGain.gain.value = 1;
     }
 
     function videoTick(now) {
@@ -2536,7 +2755,7 @@
     }
 
     function pauseVideo() {
-      VIDEO_AUDIO.stop();
+      stopAllAudio();
       cancelAnimationFrame(V.raf);
       V.playing = false;
     }
@@ -2548,12 +2767,14 @@
     function setRecordingUI(on) {
       $("videoStatus").hidden = !on;
       $("videoActions").hidden = on;
+      $("videoAudioBox").querySelectorAll("input, select, button").forEach((el) => { el.disabled = on; });
       $("videoProgressFill").style.width = "0%";
     }
 
     // Dừng mọi thứ; bản ghi dở bị bỏ, không tải file.
     function stopVideo() {
       pauseVideo();
+      releaseRecordAudio();
       clearTimeout(V.timer);
       V.timer = 0;
       const rec = V.rec;
@@ -2581,7 +2802,7 @@
 
     function recordVideo() {
       if (!canRecord() || V.rec) return;
-      VIDEO_AUDIO.unlock();
+      if (AUDIO_STATE.enabled) AudioBus.unlock();
       stopVideo();
       $("videoNote").textContent = "";
       V.offset = 0;
@@ -2598,18 +2819,18 @@
         V.stream = videoCanvas.captureStream(Number(videoFps.value));
         // Thử ghi kèm tiếng; MIME nào ném lỗi thì thử tiếp, cuối cùng chỉ ghi hình
         const tries = [];
-        const au = VIDEO_AUDIO;
-        if ($("videoSound").checked && au.ctx) {
+        if (AUDIO_STATE.enabled && AudioBus.init()) {
           try {
-            au.dest = au.ctx.createMediaStreamDestination();
-            au.master.connect(au.dest);
-            au.speaker.gain.value = 0;
-            const mixed = new MediaStream([...V.stream.getVideoTracks(), ...au.dest.stream.getAudioTracks()]);
-            supported(["video/mp4;codecs=avc1.64002a,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]).forEach((m) => tries.push([mixed, m]));
+            AudioBus.update();
+            V.dest = AudioBus.ctx.createMediaStreamDestination();
+            AudioBus.recordGain.connect(V.dest);
+            AudioBus.speakerGain.gain.value = 0;
+            const mixed = new MediaStream([...V.stream.getVideoTracks(), ...V.dest.stream.getAudioTracks()]);
+            supported(MIMES).forEach((m) => tries.push([mixed, m]));
             tries.push([mixed, undefined]);
           } catch (e) { /* không tạo được luồng tiếng */ }
         }
-        tries.push([V.stream, supported(MIMES)[0]]);
+        tries.push([V.stream, supported(MIMES)[0]?.replace(/,(mp4a\.40\.2|opus)$/, "")]);
         const videoOnly = V.stream;
         for (const [stream, type] of tries) {
           try {
@@ -2637,8 +2858,8 @@
           }
         }
         if (!V.rec) throw new Error("MediaRecorder");
-        if ($("videoSound").checked && V.stream === videoOnly) {
-          au.stop();
+        if (AUDIO_STATE.enabled && V.stream === videoOnly) {
+          releaseRecordAudio();
           $("videoNote").textContent = "Không ghi được tiếng, chỉ xuất hình.";
         }
       } catch (err) {
@@ -2647,12 +2868,11 @@
         return;
       }
       setRecordingUI(true);
-      V.start = performance.now() + 60;
+      V.start = performance.now() + 40;
       // Lập lịch trước toàn bộ cue theo đồng hồ audio
-      if (VIDEO_AUDIO.dest) {
-        const t0 = VIDEO_AUDIO.ctx.currentTime + 0.06;
-        V.scene.cues = V.scene.cues || buildCues(V.scene, V.template);
-        V.scene.cues.forEach((c) => VIDEO_AUDIO.play(c, t0 + c.t));
+      if (V.dest) {
+        const t0 = AudioBus.ctx.currentTime + 0.04;
+        buildAudioCues(V.scene).forEach((c) => playCue(c, t0 + c.time));
       }
       V.raf = requestAnimationFrame(videoTick);
     }
@@ -2683,7 +2903,7 @@
         return;
       }
       videoModal.classList.add("open");
-      VIDEO_AUDIO.unlock();
+      if (AUDIO_STATE.enabled) AudioBus.unlock();
       videoRatio.value = getCurrentRatio().id;
       btnVideoRec.disabled = !canRecord();
       $("videoNote").textContent = canRecord() ? "" : "Trình duyệt không hỗ trợ ghi video, chỉ xem trước.";
@@ -2707,11 +2927,62 @@
     videoSync.addEventListener("change", () => V.scene && drawVideoFrame(V.offset));
     videoEffect.add(new Option("Theo mẫu gốc", ""));
     videoEffect.add(new Option("Auto", "auto"));
-    ["domino", "splitFlap", "ripple", "prism", "origami", "cipher"].forEach((id) => videoEffect.add(new Option(VIDEO_EFFECTS[id].label, id)));
+    ["domino", "splitFlap", "ripple", "prism", "origami", "cipher", "thermal", "iris"].forEach((id) => videoEffect.add(new Option(VIDEO_EFFECTS[id].label, id)));
     videoEffect.addEventListener("change", () => { stopVideo(); V.offset = 0; playVideo(); });
-    $("btnVideoPlay").addEventListener("click", () => { VIDEO_AUDIO.unlock(); if (V.playing) pauseVideo(); else playVideo(); });
-    $("btnVideoRestart").addEventListener("click", () => { VIDEO_AUDIO.unlock(); VIDEO_AUDIO.stop(); V.offset = 0; playVideo(); });
-    ["videoSound", "videoVolume"].forEach((id) => $(id).addEventListener("input", () => VIDEO_AUDIO.volume()));
+    $("btnVideoPlay").addEventListener("click", () => { if (AUDIO_STATE.enabled) AudioBus.unlock(); if (V.playing) pauseVideo(); else playVideo(); });
+    $("btnVideoRestart").addEventListener("click", () => { if (AUDIO_STATE.enabled) AudioBus.unlock(); stopAllAudio(); V.offset = 0; playVideo(); });
+    // ---- Bảng âm thanh ----
+    const fillSfx = (select, head) => {
+      head.forEach(([value, label]) => select.add(new Option(label, value)));
+      const groups = {};
+      Object.entries(SOUND_LIBRARY).forEach(([id, sfx]) => {
+        if (!groups[sfx.group]) {
+          groups[sfx.group] = document.createElement("optgroup");
+          groups[sfx.group].label = sfx.group;
+          select.append(groups[sfx.group]);
+        }
+        groups[sfx.group].append(new Option(sfx.label, id));
+      });
+    };
+    fillSfx($("videoDecodeSfx"), [["auto", "Theo mẫu"], ["none", "Tắt"]]);
+    fillSfx($("videoEncodeSfx"), [["same", "Giống Decode"], ["auto", "Theo mẫu"], ["none", "Tắt"]]);
+    Object.entries(LOCK_SOUNDS).forEach(([id, sfx]) => $("videoLockSfx").add(new Option(sfx.label, id)));
+    [["fmaj9", "Fmaj9"], ["pentatonic", "Pentatonic"], ["lofi-min9", "Lo-fi Min9"], ["mono", "Đơn âm"]].forEach(([v, l]) => $("videoToneScale").add(new Option(l, v)));
+
+    // [id, khóa trong AUDIO_STATE, hệ số hiển thị, đơn vị]
+    const audioFields = [["videoDecodeSfx", "decode"], ["videoEncodeSfx", "encode"], ["videoLockSfx", "lock"], ["videoToneScale", "scale"],
+      ["videoVolume", "volume", 100, "%"], ["videoPitch", "pitch", 1, ""], ["videoWarmth", "warmth", 100, "%"], ["videoReverb", "reverb", 100, "%"]];
+    const showAudioValue = (id, unit) => { $(`${id}Out`).textContent = `${id === "videoPitch" && $(id).value > 0 ? "+" : ""}${$(id).value}${unit}`; };
+    const applyAudioChange = () => {
+      saveAudioState();
+      AudioBus.update();
+      if (V.rec || !V.scene) return;
+      stopAllAudio();
+      V.scene.cues = null;
+      seekCues(V.offset);
+    };
+    $("videoSound").checked = AUDIO_STATE.enabled;
+    $("videoSound").addEventListener("change", () => {
+      AUDIO_STATE.enabled = $("videoSound").checked;
+      if (AUDIO_STATE.enabled) AudioBus.unlock();
+      applyAudioChange();
+    });
+    audioFields.forEach(([id, key, scale, unit]) => {
+      const el = $(id);
+      el.value = scale ? Math.round(AUDIO_STATE[key] * scale) : AUDIO_STATE[key];
+      if (scale) showAudioValue(id, unit);
+      else if (el.selectedIndex < 0) el.selectedIndex = 0;
+      el.addEventListener(scale ? "input" : "change", () => {
+        AUDIO_STATE[key] = scale ? Number(el.value) / scale : el.value;
+        if (scale) showAudioValue(id, unit);
+        applyAudioChange();
+      });
+    });
+    [["btnHearDecode", "decode"], ["btnHearEncode", "encode"]].forEach(([id, phase]) => $(id).addEventListener("click", () => {
+      AudioBus.unlock();
+      stopAllAudio();
+      playSoundNow(resolveAudioChoice(V.template)[phase], { freq: pickNoteFreq(AUDIO_STATE.scale, { key: "A", idx: 0 }, AUDIO_STATE.pitch), isEncode: phase === "encode" });
+    }));
     btnVideoRec.addEventListener("click", recordVideo);
     $("btnVideoCancel").addEventListener("click", cancelVideoRecording);
     ["btnVideoClose", "btnVideoDone"].forEach((id) => $(id).addEventListener("click", closeVideoModal));
