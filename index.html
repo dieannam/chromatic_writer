@@ -564,7 +564,7 @@
 
     <div class="xp-body">
       <div class="key-drawer" id="keyDrawer" aria-label="Bảng mã màu"></div>
-      <div style="display:flex;gap:6px;justify-content:flex-end"><button type="button" class="xp-btn" id="btnPeek" aria-pressed="false">Soi</button><button type="button" class="xp-btn" id="btnLink">Link</button></div>
+      <div style="display:flex;gap:6px;justify-content:flex-end"><button type="button" class="xp-btn" id="btnPeek" aria-pressed="false">Soi</button><button type="button" class="xp-btn" id="btnShare">Share</button></div>
       <div class="canvas-box" id="canvasOutput" aria-label="Dải màu"></div>
       <button type="button" class="xp-btn" id="btnReveal" hidden>Hiện văn bản gốc</button>
       <textarea id="textInput" spellcheck="false" placeholder="Nhập văn bản..."></textarea>
@@ -645,6 +645,23 @@
           <span id="videoStatusText"></span>
           <button type="button" class="xp-btn" id="btnVideoCancel">Hủy</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="video-modal-overlay" id="shareModal" role="dialog" aria-modal="true" aria-label="Share">
+    <div class="video-modal export-modal" style="width:min(380px,100%)">
+      <div class="xp-titlebar">
+        <div class="xp-title"><div class="xp-icon"><span></span><span></span><span></span><span></span></div><span>chromatic_share.exe</span></div>
+        <div class="xp-controls"><button class="xp-ctrl close" id="btnShareX" title="Close" type="button">&times;</button></div>
+      </div>
+      <div class="export-body" style="font:12px Tahoma,sans-serif;color:#000">
+        <label><input type="checkbox" id="shareSetup" checked> Kèm âm thanh &amp; setup</label>
+        <label><input type="checkbox" id="shareHide"> Ẩn chữ gốc (đố người nhận tự soi)</label>
+        <label>Mở thẳng <select id="shareOpen" class="xp-select"><option value="">Màn hình chính</option><option value="video">Mở sẵn Video review</option><option value="export">Mở sẵn xem trước Ảnh</option></select></label>
+        <input type="text" id="shareUrl" class="xp-select" readonly aria-label="Link Share" style="width:100%">
+        <span id="shareInfo"></span>
+        <div class="export-row"><span id="shareStatus" role="status" style="margin-right:auto"></span><button type="button" class="xp-btn" id="btnShareCopy">Copy link Share</button></div>
       </div>
     </div>
   </div>
@@ -1259,6 +1276,7 @@
       "warm-cream": preset("Cream", "#f5f0e6", "#e8dfd1", "#1a1714", "#d97706"),
       "blueprint": preset("Blueprint", "#0d192b", "#081220", "#091322", "#38bdf8", "grid")
     };
+    let sharedSession = false;
     const THEME_KEY = "chromatic_theme_v1";
     const freshTheme = () => ({ presetId: "default", bg: "#f3f5f8", bg2: "#e2e8f0", stageBg: "#121720", accent: "#3b82f6", bgStyle: "solid", inkMode: "auto" });
     const CUSTOM_THEME = { sync: true, image: freshTheme(), video: freshTheme() };
@@ -1363,7 +1381,7 @@
 
     function commitTheme(scope) {
       if (CUSTOM_THEME.sync) CUSTOM_THEME[scope === "image" ? "video" : "image"] = { ...CUSTOM_THEME[scope] };
-      try { localStorage.setItem(THEME_KEY, JSON.stringify(CUSTOM_THEME)); } catch (e) { /* bỏ qua */ }
+      if (!sharedSession) try { localStorage.setItem(THEME_KEY, JSON.stringify(CUSTOM_THEME)); } catch (e) { /* bỏ qua */ }
       themePanels.forEach((p) => p.update());
       if (!themeFrame) themeFrame = requestAnimationFrame(() => {
         themeFrame = 0;
@@ -1937,9 +1955,10 @@
     // ===== AUDIO CORE =====
     const AUDIO_KEY = "chromatic_audio_v1";
     const AUDIO_STATE = { enabled: true, decode: "auto", encode: "same", lock: "auto", scale: "fmaj9", volume: 0.55, pitch: 0, warmth: 0.6, reverb: 0.2 };
+    const AUDIO_DEFAULTS = { ...AUDIO_STATE };
     try { Object.assign(AUDIO_STATE, JSON.parse(localStorage.getItem(AUDIO_KEY)) || {}); } catch (e) { /* mặc định */ }
     function saveAudioState() {
-      try { localStorage.setItem(AUDIO_KEY, JSON.stringify(AUDIO_STATE)); } catch (e) { /* bỏ qua */ }
+      if (!sharedSession) try { localStorage.setItem(AUDIO_KEY, JSON.stringify(AUDIO_STATE)); } catch (e) { /* bỏ qua */ }
     }
     const audioLimit = (v, a, b, d) => (Number.isFinite(Number(v)) ? Math.max(a, Math.min(b, Number(v))) : d);
     const audioPitch = (semis) => Math.pow(2, audioLimit(semis, -24, 24, 0) / 12);
@@ -3109,43 +3128,201 @@
       history.replaceState(null, "", location.pathname + location.search);
     }
 
-    function loadShared() {
-      const text = decodeSharePayload(location.hash);
-      if (text === null) return false;
-      const preset = /[#&]t=([a-z-]+)/.exec(location.hash);
-      const p = preset && Object.prototype.hasOwnProperty.call(THEME_PRESETS, preset[1]) && THEME_PRESETS[preset[1]];
-      if (p && p.enabled) {
-        // Chỉ áp trong phiên này, không ghi vào localStorage
-        ["image", "video"].forEach((scope) => Object.assign(CUSTOM_THEME[scope], { presetId: preset[1], bg: p.bg, bg2: p.bg2, stageBg: p.stageBg, accent: p.accent, bgStyle: p.bgStyle, inkMode: "auto" }));
-        themePanels.forEach((panel) => panel.update());
+    // ---- State chia sẻ #s= ----
+    const TH_KEYS = { p: "presetId", a: "bg", b: "bg2", s: "stageBg", c: "accent", t: "bgStyle", k: "inkMode" };
+    // khóa URL → [id control, thuộc tính, mặc định]
+    const SHARE_CONTROLS = {
+      r: ["exportOrient", "value", DEFAULT_RATIO], fx: ["videoEffect", "value", ""], sp: ["videoSpeed", "value", "normal"],
+      fl: ["videoFlow", "value", "loop"], hd: ["videoHold", "value", "auto"], lm: ["exportLegendMode", "value", "full"],
+      tr: ["exportTransparent", "checked", false], cp: ["exportNote", "value", ""], sy: ["videoSync", "checked", true],
+      fps: ["videoFps", "value", "60"], sc: ["videoScale", "value", "1"]
+    };
+    const DEFAULT_TEMPLATES = { it: activeTemplate, vt: V.template };
+    const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+    function encodeShareState({ setup, hide, open }) {
+      const st = { v: 1, x: Array.from(textInput.value.normalize("NFC")).slice(0, SHARE_MAX).join("") };
+      if (hide) st.pk = 1;
+      if (open) st.op = open;
+      Object.entries(SHARE_CONTROLS).forEach(([key, [id, prop, def]]) => {
+        const value = document.getElementById(id)[prop];
+        if (value !== def) st[key] = typeof value === "boolean" ? Number(value) : value;
+      });
+      if (activeTemplate !== DEFAULT_TEMPLATES.it) st.it = activeTemplate;
+      if (V.template !== DEFAULT_TEMPLATES.vt) st.vt = V.template;
+
+      const base = freshTheme();
+      const diff = (theme) => Object.fromEntries(Object.entries(TH_KEYS).filter(([, k]) => theme[k] !== base[k]).map(([short, k]) => [short, theme[k]]));
+      const th = {}, image = diff(CUSTOM_THEME.image), video = diff(CUSTOM_THEME.video);
+      if (!CUSTOM_THEME.sync) th.n = 1;
+      if (Object.keys(image).length) th.i = image;
+      if (JSON.stringify(video) !== JSON.stringify(image)) th.v = video;
+      if (Object.keys(th).length) st.th = th;
+
+      if (setup) {
+        st.a = 1; // có kèm âm thanh: trường vắng mặt trong au = mặc định
+        const au = Object.fromEntries(Object.entries(AUDIO_STATE).filter(([k, v]) => has(AUDIO_DEFAULTS, k) && v !== AUDIO_DEFAULTS[k]));
+        if (Object.keys(au).length) st.au = au;
       }
+      return encodeBase64Url(JSON.stringify(st));
+    }
+
+    function encodeBase64Url(str) {
+      let bin = "";
+      new TextEncoder().encode(str).forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeShareState(hashStr) {
+      try {
+        const m = /^#s=([A-Za-z0-9_-]+)$/.exec(String(hashStr));
+        if (!m || m[1].length > SHARE_MAX * 16) return null;
+        const bin = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
+        const st = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+        if (!st || st.v !== 1 || typeof st.x !== "string" || !st.x) return null;
+        st.x = Array.from(st.x.normalize("NFC")).slice(0, SHARE_MAX).join("");
+        return st;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function themeFromShare(src) {
+      const theme = freshTheme();
+      Object.entries(TH_KEYS).forEach(([short, key]) => {
+        const v = src && src[short];
+        const ok = key === "presetId" ? v === "custom" || (typeof v === "string" && has(THEME_PRESETS, v))
+          : key === "bgStyle" ? ["solid", "gradient", "grid"].includes(v)
+          : key === "inkMode" ? ["auto", "light", "dark"].includes(v)
+          : typeof v === "string" && HEX.test(v);
+        if (ok) theme[key] = v;
+      });
+      return theme;
+    }
+
+    const hasOption = (id, value) => Array.from(document.getElementById(id).options).some((o) => o.value === value);
+
+    function applyShareState(st) {
+      Object.entries(SHARE_CONTROLS).forEach(([key, [id, prop, def]]) => {
+        const el = document.getElementById(id);
+        if (prop === "checked") el.checked = has(st, key) ? Boolean(st[key]) : def;
+        else {
+          const value = typeof st[key] === "string" ? st[key] : def;
+          el.value = el.options && !hasOption(id, value) ? def : value.slice(0, el.maxLength > 0 ? el.maxLength : undefined);
+        }
+      });
+      exportRatio.value = videoRatio.value = exportOrient.value;
+      videoLegend.value = exportLegend.value;
+      btnVideoRec.textContent = `Xuất Video (${videoFps.value}fps)`;
+      activeTemplate = has(IMAGE_TEMPLATES, st.it) ? st.it : DEFAULT_TEMPLATES.it;
+      V.template = has(VIDEO_TEMPLATES, st.vt) ? st.vt : DEFAULT_TEMPLATES.vt;
+
+      const th = st.th || {};
+      CUSTOM_THEME.sync = !th.n;
+      CUSTOM_THEME.image = themeFromShare(th.i);
+      CUSTOM_THEME.video = themeFromShare(th.v || th.i);
+      themePanels.forEach((panel) => panel.update());
+
+      if (!st.a) return;
+      const au = st.au || {};
+      Object.entries(AUDIO_DEFAULTS).forEach(([k, def]) => {
+        AUDIO_STATE[k] = typeof au[k] === typeof def && (typeof def !== "number" || Number.isFinite(au[k])) ? au[k] : def;
+      });
+      $("videoSound").checked = AUDIO_STATE.enabled;
+      audioFields.forEach(([id, key, scale, unit]) => {
+        const el = $(id);
+        if (!scale && !hasOption(id, AUDIO_STATE[key])) AUDIO_STATE[key] = AUDIO_DEFAULTS[key];
+        el.value = scale ? Math.round(AUDIO_STATE[key] * scale) : AUDIO_STATE[key];
+        if (scale) { AUDIO_STATE[key] = Number(el.value) / scale; showAudioValue(id, unit); }
+      });
+      AudioBus.update();
+    }
+
+    function loadShared() {
+      const isState = location.hash.startsWith("#s=");
+      const st = isState ? decodeShareState(location.hash) : null;
+      const text = isState ? st && st.x : decodeSharePayload(location.hash);
+      if (!text) {
+        if (isState) readout.textContent = "Link Share hỏng";
+        return false;
+      }
+      closeShareModal();
+      if (exportModal.classList.contains("open")) closeExportModal();
+      if (videoModal.classList.contains("open")) closeVideoModal();
       writeDraft(); // giữ lại nháp đang gõ dở trước khi nạp link
       draftLock = true;
       clearTimeout(draftTimer);
       hideUndo();
       textInput.value = text;
-      setSecret(true);
+      if (st) {
+        sharedSession = true;
+        applyShareState(st);
+      } else {
+        const preset = /[#&]t=([a-z-]+)/.exec(location.hash);
+        const p = preset && has(THEME_PRESETS, preset[1]) && THEME_PRESETS[preset[1]];
+        if (p && p.enabled) {
+          sharedSession = true;
+          ["image", "video"].forEach((scope) => Object.assign(CUSTOM_THEME[scope], { presetId: preset[1], bg: p.bg, bg2: p.bg2, stageBg: p.stageBg, accent: p.accent, bgStyle: p.bgStyle, inkMode: "auto" }));
+          themePanels.forEach((panel) => panel.update());
+        }
+      }
+      const hide = st ? Boolean(st.pk) : true;
+      setSecret(hide);
+      setPeek(false);
       renderOutput();
-      setPeek(true);
+      setPeek(hide);
+      if (st && st.op === "export") openExportModal();
+      if (st && st.op === "video" && text.trim()) {
+        openVideoModal();
+        // Autoplay bị chặn: mở khóa âm thanh ở lần chạm đầu tiên
+        document.addEventListener("pointerdown", () => { if (AUDIO_STATE.enabled) AudioBus.unlock(); }, { once: true, capture: true });
+      }
       return true;
     }
 
-    btnReveal.addEventListener("click", () => setSecret(false));
-    window.addEventListener("hashchange", loadShared);
-    document.getElementById("btnLink").addEventListener("click", async () => {
-      const text = textInput.value.normalize("NFC");
-      if (!text) return;
-      const preset = CUSTOM_THEME.image.presetId;
-      const theme = THEME_PRESETS[preset] && THEME_PRESETS[preset].enabled ? `&t=${preset}` : "";
-      const url = `${location.href.split("#")[0]}#c=${encodeSharePayload(text)}${theme}`;
+    // ---- Popup Share ----
+    const shareModal = $("shareModal"), shareUrl = $("shareUrl");
+
+    function refreshShareUrl() {
+      const payload = encodeShareState({ setup: $("shareSetup").checked, hide: $("shareHide").checked, open: $("shareOpen").value });
+      shareUrl.value = `${location.href.split("#")[0]}#s=${payload}`;
+      const n = shareUrl.value.length, cut = Array.from(textInput.value.normalize("NFC")).length > SHARE_MAX;
+      $("shareInfo").textContent = `Độ dài link: ${n} ký tự${n > 1800 ? " (dài, một số app có thể cắt link)" : ""}${cut ? ` · chữ bị cắt còn ${SHARE_MAX}` : ""}`;
+      $("shareInfo").style.color = n > 1800 || cut ? "#b45309" : "";
+      $("shareStatus").textContent = "";
+    }
+
+    function openShareModal() {
+      if (!textInput.value) { readout.textContent = "Chưa có chữ để Share"; return; }
+      $("shareHide").checked = peeking || textInput.hidden;
+      refreshShareUrl();
+      shareModal.classList.add("open");
+      $("btnShareCopy").focus();
+    }
+
+    function closeShareModal() {
+      if (!shareModal.classList.contains("open")) return;
+      shareModal.classList.remove("open");
+      $("btnShare").focus();
+    }
+
+    $("btnShare").addEventListener("click", openShareModal);
+    $("btnShareX").addEventListener("click", closeShareModal);
+    shareModal.addEventListener("click", (e) => { if (e.target === shareModal) closeShareModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeShareModal(); });
+    ["shareSetup", "shareHide", "shareOpen"].forEach((id) => $(id).addEventListener("change", refreshShareUrl));
+    $("btnShareCopy").addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(url);
-        readout.textContent = Array.from(text).length > SHARE_MAX ? `Đã copy link (cắt còn ${SHARE_MAX} ký tự)` : "Đã copy link!";
+        await navigator.clipboard.writeText(shareUrl.value);
+        $("shareStatus").textContent = "Đã copy link Share!";
       } catch (e) {
-        prompt("Copy link:", url);
+        shareUrl.select();
+        $("shareStatus").textContent = "Không copy được, hãy copy thủ công.";
       }
     });
 
+    btnReveal.addEventListener("click", () => setSecret(false));
+    window.addEventListener("hashchange", loadShared);
     buildKeyDrawer();
     let draft = null;
     try { draft = localStorage.getItem(DRAFT_KEY); } catch (e) { /* bỏ qua */ }
@@ -3153,6 +3330,7 @@
     if (!loadShared()) {
       renderOutput();
       if (/[#&]c=/.test(location.hash)) readout.textContent = "Link hỏng";
+      if (location.hash.startsWith("#s=")) readout.textContent = "Link Share hỏng";
     }
   </script>
 </body>
