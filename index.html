@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+  <script async src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.min.js"></script>
   <style>
     :root {
       --xp-blue-dark: #003366;
@@ -2712,9 +2713,9 @@
       return out.sort((a, b) => a.time - b.time);
     }
 
-    function playCue(cue, at) {
+    function playCue(cue, at, bus = AudioBus) {
       const entry = SOUND_LIBRARY[cue.id] || LOCK_SOUNDS[cue.id];
-      if (entry && entry.play) entry.play(AudioBus, at, cue);
+      if (entry && entry.play) entry.play(bus, at, cue);
     }
 
     // Con trỏ cue cho review: mỗi cue chỉ bắn 1 lần mỗi vòng
@@ -2750,9 +2751,14 @@
     function videoTick(now) {
       const total = V.scene.T.total;
       const t = (now - V.start) / 1000;
+      let index = 0, fps = 60;
       if (V.rec) {
+        fps = Number(videoFps.value);
         const done = clamp(t / total, 0, 1);
-        drawVideoFrame(clamp(t, 0, total));
+        // Nhịp đều: thời gian nội dung luôn là bội số của 1/fps
+        index = Math.max(0, Math.floor(t * fps + 0.001));
+        drawVideoFrame(Math.min(index / fps, total));
+        if (V.requestFrame) V.requestFrame();
         $("videoProgressFill").style.width = `${done * 100}%`;
         $("videoStatusText").textContent = `Đang ghi ${Math.round(done * 100)}%`;
         if (done === 1 && !V.timer) V.timer = setTimeout(() => V.rec && V.rec.stop(), 160);
@@ -2760,8 +2766,11 @@
         V.offset = Math.max(0, t) % total;
         drawVideoFrame(V.offset);
         fireCues(V.offset);
+        V.raf = requestAnimationFrame(videoTick);
+        return;
       }
-      V.raf = requestAnimationFrame(videoTick);
+      const next = V.start + (index + 1) * 1000 / fps;
+      V.tickTimer = setTimeout(() => videoTick(performance.now()), Math.max(0, next - performance.now()));
     }
 
     function playVideo() {
@@ -2776,11 +2785,136 @@
     function pauseVideo() {
       stopAllAudio();
       cancelAnimationFrame(V.raf);
+      clearTimeout(V.tickTimer);
       V.playing = false;
     }
 
-    function canRecord() {
+    function canMediaRecord() {
       return typeof MediaRecorder !== "undefined" && typeof videoCanvas.captureStream === "function";
+    }
+
+    function canRecord() {
+      return canMediaRecord() || typeof VideoEncoder !== "undefined";
+    }
+
+    function downloadVideo(blob, filename) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+
+    // Dựng tiếng ngoại tuyến bằng đúng chuỗi Web Audio của AudioBus
+    async function renderOfflineAudio(seconds, sampleRate) {
+      const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const ctx = new Offline(2, Math.ceil(seconds * sampleRate), sampleRate);
+      const bus = Object.assign({}, AudioBus, { ctx: null, activeNodes: [] });
+      if (!bus.init(ctx)) throw new Error("OfflineAudio");
+      buildAudioCues(V.scene).forEach((c) => playCue(c, c.time, bus));
+      return ctx.startRendering();
+    }
+
+    async function pickConfig(Encoder, configs) {
+      for (const config of configs) {
+        if ((await Encoder.isConfigSupported(config)).supported) return config;
+      }
+      return null;
+    }
+
+    // MP4 H.264 CFR. Trả false nếu không làm được (để fallback sang MediaRecorder)
+    async function encodeMp4() {
+      if (!window.Mp4Muxer || typeof VideoEncoder === "undefined") return false;
+      stopVideo();
+      const job = V.rec = { state: "inactive" }; // bị stopVideo() xóa = đã hủy
+      const cancelled = () => V.rec !== job;
+      let video = null, audio = null, failure = null;
+      try {
+        $("videoNote").textContent = "";
+        V.offset = 0;
+        const fps = Number(videoFps.value), k = Number(videoScale.value), { w, h } = V.scene.ratio;
+        const width = 2 * Math.round(w * k / 2), height = 2 * Math.round(h * k / 2);
+        const frames = Math.ceil(V.scene.T.total * fps), sampleRate = 48000;
+        const name = `chromatic_${V.template}_${V.scene.ratio.id.replace(":", "x")}.mp4`;
+        setRecordingUI(true);
+        $("videoStatusText").textContent = "Đang chuẩn bị…";
+
+        const videoConfig = await pickConfig(VideoEncoder, ["avc1.64002a", "avc1.4d002a", "avc1.42002a", "avc1.640033"]
+          .map((codec) => ({ codec, width, height, framerate: fps, bitrate: 8000000, avc: { format: "avc" } })));
+        const withAudio = AUDIO_STATE.enabled;
+        const audioConfig = withAudio && typeof AudioEncoder !== "undefined"
+          ? await pickConfig(AudioEncoder, [{ codec: "mp4a.40.2", sampleRate, numberOfChannels: 2, bitrate: 128000 }]) : null;
+        if (cancelled()) return true;
+        if (!videoConfig || (withAudio && !audioConfig)) throw new Error("Codec không hỗ trợ");
+
+        const muxer = new Mp4Muxer.Muxer({
+          target: new Mp4Muxer.ArrayBufferTarget(),
+          video: { codec: "avc", width, height, frameRate: fps },
+          ...(withAudio && { audio: { codec: "aac", sampleRate, numberOfChannels: 2 } }),
+          fastStart: "in-memory" // moov + tổng thời lượng nằm đầu file
+        });
+        const onError = (e) => { failure = e; };
+        video = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: onError });
+        video.configure(videoConfig);
+
+        videoCanvas.width = width;
+        videoCanvas.height = height;
+        const stamp = (i) => Math.round(i * 1e6 / fps);
+        for (let i = 0; i < frames; i++) {
+          while (video.encodeQueueSize > 4 && !failure && !cancelled()) await new Promise((r) => setTimeout(r, 4));
+          if (cancelled()) return true;
+          if (failure) throw failure;
+          drawVideoFrame(i / fps);
+          const frame = new VideoFrame(videoCanvas, { timestamp: stamp(i), duration: stamp(i + 1) - stamp(i) });
+          video.encode(frame, { keyFrame: i % fps === 0 });
+          frame.close();
+          if (i % 6 === 0) {
+            const done = Math.round(i / frames * 100);
+            $("videoProgressFill").style.width = `${done}%`;
+            $("videoStatusText").textContent = `Đang xuất MP4 ${done}%`;
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+        await video.flush();
+
+        if (withAudio) {
+          const buffer = await renderOfflineAudio(frames / fps, sampleRate);
+          if (cancelled()) return true;
+          audio = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: onError });
+          audio.configure(audioConfig);
+          for (let at = 0; at < buffer.length; at += 4800) {
+            const size = Math.min(4800, buffer.length - at), planes = new Float32Array(size * 2);
+            planes.set(buffer.getChannelData(0).subarray(at, at + size), 0);
+            planes.set(buffer.getChannelData(1).subarray(at, at + size), size);
+            const data = new AudioData({ format: "f32-planar", sampleRate, numberOfFrames: size, numberOfChannels: 2, timestamp: Math.round(at * 1e6 / sampleRate), data: planes });
+            audio.encode(data);
+            data.close();
+          }
+          await audio.flush();
+        }
+        if (cancelled()) return true;
+        if (failure) throw failure;
+        muxer.finalize();
+        stopVideo();
+        downloadVideo(new Blob([muxer.target.buffer], { type: "video/mp4" }), name);
+        playVideo();
+        return true;
+      } catch (e) {
+        if (cancelled()) return true;
+        console.warn("WebCodecs:", e);
+        stopVideo();
+        return false;
+      } finally {
+        [video, audio].forEach((enc) => { if (enc && enc.state !== "closed") enc.close(); });
+      }
+    }
+
+    async function exportVideo() {
+      if (V.rec || !canRecord()) return;
+      if (AUDIO_STATE.enabled) AudioBus.unlock();
+      if (await encodeMp4()) return;
+      recordVideo();
+      if (V.rec) $("videoNote").textContent = "Đã dùng chế độ ghi trực tiếp (không xuất được MP4 chuẩn).";
     }
 
     function setRecordingUI(on) {
@@ -2820,7 +2954,8 @@
     }
 
     function recordVideo() {
-      if (!canRecord() || V.rec) return;
+      if (V.rec) return;
+      if (!canMediaRecord()) { $("videoNote").textContent = "Trình duyệt không xuất được video này."; return; }
       if (AUDIO_STATE.enabled) AudioBus.unlock();
       stopVideo();
       $("videoNote").textContent = "";
@@ -2835,7 +2970,11 @@
         videoCanvas.width = 2 * Math.round(w * k / 2);
         videoCanvas.height = 2 * Math.round(h * k / 2);
         drawVideoFrame(0);
-        V.stream = videoCanvas.captureStream(Number(videoFps.value));
+        // captureStream(0) + requestFrame(): mỗi nhịp đẩy đúng 1 khung
+        V.stream = videoCanvas.captureStream(0);
+        const manual = V.stream.getVideoTracks()[0], canvasStream = V.stream;
+        V.requestFrame = manual.requestFrame ? () => manual.requestFrame() : canvasStream.requestFrame ? () => canvasStream.requestFrame() : null;
+        if (!V.requestFrame) V.stream = videoCanvas.captureStream(Number(videoFps.value));
         // Thử ghi kèm tiếng; MIME nào ném lỗi thì thử tiếp, cuối cùng chỉ ghi hình
         const tries = [];
         if (AUDIO_STATE.enabled && AudioBus.init()) {
@@ -2853,7 +2992,7 @@
         const videoOnly = V.stream;
         for (const [stream, type] of tries) {
           try {
-            V.rec = new MediaRecorder(stream, { videoBitsPerSecond: 6000000, ...(type && { mimeType: type }) });
+            V.rec = new MediaRecorder(stream, { videoBitsPerSecond: 6000000, videoKeyFrameIntervalDuration: 1000, ...(type && { mimeType: type }) });
           V.rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
           V.rec.onerror = () => { stopVideo(); $("videoNote").textContent = "Ghi lỗi, thử lại."; };
           V.rec.onstop = () => {
@@ -2868,7 +3007,7 @@
             }
             playVideo();
           };
-            V.rec.start(100);
+            V.rec.start(1000);
             V.stream = stream;
             mime = type;
             break;
@@ -2893,7 +3032,7 @@
         const t0 = AudioBus.ctx.currentTime + 0.04;
         buildAudioCues(V.scene).forEach((c) => playCue(c, t0 + c.time));
       }
-      V.raf = requestAnimationFrame(videoTick);
+      V.tickTimer = setTimeout(() => videoTick(performance.now()), 40);
     }
 
     function renderVideoCards() {
@@ -3002,7 +3141,7 @@
       stopAllAudio();
       playSoundNow(resolveAudioChoice(V.template)[phase], { freq: pickNoteFreq(AUDIO_STATE.scale, { key: "A", idx: 0 }, AUDIO_STATE.pitch), isEncode: phase === "encode" });
     }));
-    btnVideoRec.addEventListener("click", recordVideo);
+    btnVideoRec.addEventListener("click", exportVideo);
     $("btnVideoCancel").addEventListener("click", cancelVideoRecording);
     ["btnVideoClose", "btnVideoDone"].forEach((id) => $(id).addEventListener("click", closeVideoModal));
     videoModal.addEventListener("click", (e) => { if (e.target === videoModal && !V.rec) closeVideoModal(); });
