@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Chromatic XP</title>
+  <title>Chromatic Writer XP</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Chromatic Writer XP" />
+  <meta property="og:description" content="Mã hóa văn bản thành dải màu nghệ thuật phong cách Windows XP." />
+  <meta property="og:image" content="banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -48,6 +53,143 @@
     canvas { image-rendering: auto; }
 
     [hidden] { display: none !important; }
+
+    /* ---- Windows XP Opening / Boot Animation ---- */
+    .xp-boot {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 50% 42%, #0c2348 0%, #030a18 52%, #000000 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      color: #ffffff;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .xp-boot.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .xp-boot-logo {
+      display: grid;
+      grid-template-columns: repeat(2, 26px);
+      gap: 5px;
+      transform: perspective(260px) rotateY(-14deg) skewY(-4deg);
+      animation: xpLogoFloat 1.8s ease-in-out infinite;
+    }
+
+    .xp-boot-logo span {
+      width: 26px;
+      height: 26px;
+      border-radius: 3px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+    .xp-boot-logo span:nth-child(1) { background: linear-gradient(135deg, #67e8f9, #00a2ff); }
+    .xp-boot-logo span:nth-child(2) { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .xp-boot-logo span:nth-child(3) { background: linear-gradient(135deg, #d4d4d8, #52525b); }
+    .xp-boot-logo span:nth-child(4) { background: linear-gradient(135deg, #fb7185, #dc2626); }
+
+    .xp-boot-titlewrap {
+      text-align: center;
+      animation: xpBootFadeIn 0.65s ease both;
+    }
+
+    .xp-boot-title {
+      font-family: "Segoe UI", Tahoma, "DotGothic16", sans-serif;
+      font-size: clamp(26px, 6.5vw, 42px);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow: 0 2px 16px rgba(56, 189, 248, 0.45);
+    }
+
+    .xp-boot-title sup {
+      font-size: 0.48em;
+      color: #ff5b35;
+      margin-left: 4px;
+      font-weight: 800;
+      vertical-align: super;
+      text-shadow: 0 0 10px rgba(255, 91, 53, 0.55);
+    }
+
+    .xp-boot-sub {
+      margin-top: 8px;
+      font-family: "DotGothic16", "Courier New", monospace;
+      font-size: clamp(13px, 3.6vw, 17px);
+      color: #93c5fd;
+      letter-spacing: 1.2px;
+    }
+
+    .xp-boot-track {
+      width: 176px;
+      height: 16px;
+      border: 2px solid #94a3b8;
+      border-radius: 5px;
+      background: #020617;
+      padding: 2px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .xp-boot-blocks {
+      display: flex;
+      gap: 4px;
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: -46px;
+      animation: xpBootSlide 1.35s linear infinite;
+    }
+
+    .xp-boot-blocks span {
+      width: 11px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #93c5fd 0%, #2563eb 50%, #1d4ed8 100%);
+      box-shadow: 0 0 6px rgba(96, 165, 250, 0.65);
+    }
+
+    .xp-boot-hint {
+      position: absolute;
+      bottom: 24px;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      font-size: 12px;
+      color: rgba(148, 163, 184, 0.72);
+      letter-spacing: 0.4px;
+    }
+
+    @keyframes xpBootSlide {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(226px); }
+    }
+
+    @keyframes xpBootFadeIn {
+      0%   { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes xpLogoFloat {
+      0%, 100% { transform: perspective(260px) rotateY(-14deg) skewY(-4deg) translateY(0); }
+      50%      { transform: perspective(260px) rotateY(-10deg) skewY(-2deg) translateY(-4px); }
+    }
+
+    .xp-boot-logo, .xp-boot-blocks, .xp-boot-titlewrap {
+      will-change: transform, opacity;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .xp-boot-logo { animation: xpLogoFloat 1.8s ease-in-out infinite !important; }
+      .xp-boot-blocks { animation: xpBootSlide 1.35s linear infinite !important; }
+      .xp-boot-titlewrap { animation: xpBootFadeIn 0.65s ease both !important; }
+    }
 
     .canvas-box.peeking .glyph-bar { touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .glyph-bar.peek { flex: none; min-width: 0; overflow: visible; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; font-family: "Segoe UI", Roboto, Arial, sans-serif; font-weight: 700; line-height: 1; }
@@ -197,6 +339,18 @@
       color: #002366;
     }
 
+    .xp-btn.share-btn {
+      background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
+      border-color: #15803d;
+      color: #052e16;
+      font-weight: 700;
+    }
+    .xp-btn.share-btn:hover {
+      background: linear-gradient(180deg, #bbf7d0 0%, #4ade80 100%);
+    }
+
+    #btnExport { display: inline-flex; align-items: center; justify-content: center; gap: 5px; vertical-align: middle; }
+    #btnExport svg { flex-shrink: 0; display: block; }
     .xp-btn.video-btn:hover {
       background: linear-gradient(180deg, #f3f8ff 0%, #b4d0ff 100%);
     }
@@ -309,7 +463,7 @@
       padding: 10px;
       flex-direction: column;
       gap: 8px;
-      max-height: 290px;
+      max-height: 320px;
       overflow-y: auto;
     }
 
@@ -346,17 +500,17 @@
     .key-grid {
       flex: 1;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      gap: 5px;
     }
 
     .key-item {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 3px 2px;
-      font-size: 12px;
+      gap: 5px;
+      padding: 4px 3px;
+      font-size: 13px;
       border: 1px solid transparent;
       cursor: pointer;
       user-select: none;
@@ -382,8 +536,8 @@
     }
 
     .swatch {
-      width: 10px;
-      height: 18px;
+      width: 13px;
+      height: 22px;
       flex-shrink: 0;
       box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.22);
     }
@@ -486,7 +640,7 @@
 
       .key-grid {
         width: 100%;
-        grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
       }
 
       .canvas-box {
@@ -535,9 +689,313 @@
     .theme-grid span { width: 100%; }
     .theme-grid input[type="color"] { width: 36px; height: 30px; padding: 0; }
     .theme-grid input[type="text"] { width: 84px; font: 16px monospace; padding: 2px 4px; }
-  </style>
+
+    /* ---- Custom Size, Frame & Layout Studio (v2.1) ---- */
+    .style-box > * + * { margin-top: 8px; }
+    .style-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #003366;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid #d4d0be;
+      padding-bottom: 2px;
+      margin-top: 10px;
+    }
+    .style-preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .style-preset-row .xp-btn { font-size: 11px; padding: 4px 8px; }
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+    @media (min-width: 640px) { .style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 900px) { .style-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .style-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      font-size: 11px;
+      color: #334155;
+    }
+    .style-grid output { font-weight: 700; color: #003366; }
+    .style-grid input[type="range"] { width: 100%; margin: 2px 0; }
+    .style-grid .xp-select, .style-grid input[type="text"] { width: 100%; min-width: 0; }
+    .style-check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px solid #d4d0be;
+      font-size: 12px;
+    }
+    .style-check-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+
+    /* ---- Redesigned Export & Video Modal Layout ---- */
+    .panel-group {
+      background: #f8f7f1;
+      border: 1px solid #c5c2b2;
+      border-radius: 4px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font: 12px Tahoma, sans-serif;
+      color: #0f172a;
+    }
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #003366;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+    @media (min-width: 640px) {
+      .form-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .form-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .field > span {
+      font-size: 11px;
+      color: #475569;
+    }
+    .field .xp-select, .field input[type="text"] {
+      width: 100%;
+      min-width: 0;
+    }
+    .field-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 0 2px;
+      font-size: 12px;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 8px;
+      border-top: 1px solid #c5c2b2;
+    }
+    .action-bar .action-note {
+      margin-right: auto;
+      font-size: 11px;
+      color: #475569;
+    }
+    .xp-btn.primary-btn {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border-color: #002366;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .xp-btn.primary-btn:hover {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+    }
+    @media (max-width: 639px) {
+      .action-bar .xp-btn { flex: 1 1 auto; text-align: center; }
+      .action-bar .action-note { width: 100%; margin-right: 0; }
+    }
+      /* === 2-COLUMN STUDIO LAYOUT === */
+    #exportModal .video-modal.export-modal,
+    #videoModal .video-modal.export-modal {
+      width: min(1280px, 96vw);
+      max-width: 96vw;
+      height: min(88dvh, 880px);
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #exportModal .export-body.split-studio,
+    #videoModal .export-body.split-studio {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 12px;
+      overflow: hidden;
+    }
+    .studio-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .studio-left {
+      justify-content: flex-start;
+    }
+    .studio-left .action-bar {
+      margin-top: auto;
+      position: sticky;
+      bottom: 0;
+      background: #ece9d8;
+      padding-bottom: 2px;
+      z-index: 2;
+    }
+    .studio-right {
+      border-left: 1px solid #c5c2b2;
+      padding-left: 12px;
+      padding-bottom: 8px;
+    }
+    #exportModal #exportPreviewCanvas,
+    #videoModal #videoPreviewCanvas {
+      max-height: 50dvh;
+      max-width: 100%;
+    }
+    .studio-right .style-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (min-width: 1220px) {
+      .studio-right .style-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 899px) {
+      #exportModal .video-modal.export-modal,
+      #videoModal .video-modal.export-modal {
+        width: 98vw;
+        height: 94dvh;
+        max-height: 94dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      #exportModal .export-body.split-studio,
+      #videoModal .export-body.split-studio {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow: hidden;
+      }
+      .studio-left {
+        flex: 0 0 auto;
+        max-height: 40dvh;
+        overflow-y: auto;
+        padding-right: 0;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #c5c2b2;
+        gap: 6px;
+      }
+      #exportModal #exportPreviewCanvas,
+      #videoModal #videoPreviewCanvas {
+        max-height: 24dvh;
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
+        display: block;
+      }
+      .studio-left .action-bar {
+        position: static;
+        padding-bottom: 0;
+      }
+      .studio-right {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        border-left: none;
+        padding-left: 0;
+        padding-top: 2px;
+        padding-right: 2px;
+      }
+      .studio-right .style-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+      /* === ROOMY INPUT & LIVE DECODE === */
+    textarea {
+      min-height: 150px !important;
+      height: 170px;
+      padding: 10px 12px !important;
+      line-height: 1.5 !important;
+      font-size: 14px !important;
+      resize: vertical !important;
+    }
+    @media (min-width: 900px) {
+      .xp-window, .main-window, .app-window {
+        width: min(980px, 94vw) !important;
+        max-width: 96vw !important;
+      }
+    }
+    .cw-decode-btn {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%) !important;
+      border-color: #0284c7 !important;
+      color: #0c4a6e !important;
+      font-weight: 700 !important;
+      cursor: pointer;
+    }
+    .cw-decode-btn:hover {
+      background: linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%) !important;
+    }
+    .cw-decode-btn.active {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%) !important;
+      border-color: #d97706 !important;
+      color: #78350f !important;
+    }
+        body.share-locked #textInput,
+      body.share-locked textarea[hidden] { display: none !important; }
+      #btnReveal.share-auto-btn {
+        background: linear-gradient(180deg, #dbeafe 0%, #93c5fd 100%) !important;
+        border-color: #2563eb !important;
+        color: #1e3a8a !important;
+        font-weight: 700 !important;
+      }      body.cw-share-readonly #textInput,
+      body.cw-share-readonly textarea { display: none !important; pointer-events: none !important; }
+      body.cw-share-readonly #btnClear,
+      body.cw-share-readonly #btnUndo,
+      body.cw-share-readonly #letterColorPicker,
+      body.cw-share-readonly #btnLetterColorReset { opacity: 0.55; pointer-events: none; }
+      body.cw-share-readonly .key-drawer { pointer-events: none; opacity: 0.72; }
+      #viewPassRow[hidden] { display: none !important; }
+      #shareArt { display:none; width:100%; height:auto; }
+      body.cw-view.cw-art #shareArt { display:block; }
+      body.cw-view.cw-art #canvasOutput { display:none !important; }
+      body.cw-view .xp-toolbar .btn-group, body.cw-view #btnUndo, body.cw-view #btnToggleKey,
+      body.cw-view #btnReset, body.cw-view #keyDrawer, body.cw-view #btnPeek, body.cw-view #textInput,
+      body.cw-view .cw-decode-btn { display: none !important; }
+      #shareBanner { display:none; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:6px 10px; background:#ffffe1; border:1px solid #7f9db9; font:12px Tahoma,sans-serif; color:#000; }
+      body.cw-view #shareBanner { display:flex; }
+      body.cw-view .chromatic-line { width:var(--lw,auto); zoom:var(--zm,1); flex-shrink:0; }
+      body.cw-view .chromatic-line .glyph-bar { width:var(--bw,10px); height:var(--bh,22px); flex-shrink:0; }
+      body.cw-view .chromatic-line .glyph-space { width:var(--sw,12px); height:var(--bh,22px); flex-shrink:0; }</style>
 </head>
 <body>
+  <div class="xp-boot" id="xpBoot" role="status" aria-label="Đang khởi động Chromatic Writer">
+    <div class="xp-boot-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="xp-boot-titlewrap">
+      <div class="xp-boot-title">Chromatic Writer<sup>XP</sup></div>
+      <div class="xp-boot-sub">by @diean.nam</div>
+    </div>
+    <div class="xp-boot-track" aria-hidden="true">
+      <div class="xp-boot-blocks"><span></span><span></span><span></span></div>
+    </div>
+    <div class="xp-boot-hint">Chạm để bỏ qua</div>
+  </div>
+
   <div class="xp-window">
     <div class="xp-titlebar">
       <div class="xp-title">
@@ -553,11 +1011,15 @@
     <div class="xp-toolbar">
       <div class="btn-group">
         <button type="button" class="xp-btn" id="btnKey">Bảng màu</button>
+        <label class="xp-btn" style="display:inline-flex;align-items:center;gap:5px;padding:3px 7px;" title="Đổi màu chủ đạo cho chữ cái A-Z">
+          <span>Màu chữ</span>
+          <input type="color" id="letterColorPicker" value="#2563eb" aria-label="Màu chủ đạo chữ cái" style="width:22px;height:20px;border:1px solid #7f9db9;padding:0;background:none;cursor:pointer;">
+        </label>
+        <button type="button" class="xp-btn" id="btnLetterColorReset" title="Về màu xanh gốc" style="padding:6px 8px;">↺</button>
         <button type="button" class="xp-btn" id="btnClear">Xóa</button>
-        <select id="exportOrient" class="xp-select" title="Chọn khung xuất PNG" aria-label="Khung xuất PNG">
-        </select>
-        <button type="button" class="xp-btn" id="btnExport">Lưu PNG</button>
+        <button type="button" class="xp-btn video-btn" id="btnExport" title="Tùy chỉnh &amp; xuất ảnh PNG"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><circle cx="5.2" cy="6.2" r="1.3" fill="currentColor" stroke="none"/><path d="M2 12l3.8-3.8a.8.8 0 0 1 1.1 0L9.5 11l1.8-1.8a.8.8 0 0 1 1.1 0L14 10.8"/></svg><span>Ảnh</span></button>
         <button type="button" class="xp-btn video-btn" id="btnVideo">&#9654; Video</button>
+        <button type="button" class="xp-btn share-btn" id="btnShare" title="Chia sẻ liên kết ngắn">&#8599; Share</button>
       </div>
       <button type="button" class="xp-btn" id="btnUndo" hidden>Hoàn tác</button>
       <div class="readout-chip" id="readout">0 chars</div>
@@ -565,9 +1027,14 @@
 
     <div class="xp-body">
       <div class="key-drawer" id="keyDrawer" aria-label="Bảng mã màu"></div>
-      <div style="display:flex;gap:6px;justify-content:flex-end"><button type="button" class="xp-btn" id="btnPeek" aria-pressed="false">Soi</button><button type="button" class="xp-btn" id="btnShare">Share</button></div>
+      <div style="display:flex;gap:6px;justify-content:flex-end"><button type="button" class="xp-btn" id="btnPeek" aria-pressed="false">Soi</button></div>
       <div class="canvas-box" id="canvasOutput" aria-label="Dải màu"></div>
+      <canvas id="shareArt" aria-label="Thiết kế dải màu"></canvas>
       <button type="button" class="xp-btn" id="btnReveal" hidden>Hiện văn bản gốc</button>
+      <div id="viewPassRow" hidden style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+        <input type="password" id="viewPass" class="xp-select" autocomplete="off" aria-label="Password">
+        <span id="viewMsg" role="alert" style="color:#b91c1c;width:100%;text-align:center"></span>
+      </div>
       <textarea id="textInput" spellcheck="false" placeholder="Nhập văn bản..."></textarea>
     </div>
   </div>
@@ -586,17 +1053,24 @@
           <span id="slideLabel" hidden></span>
         </div>
         <div class="tpl-strip" id="templateStrip"></div>
-        <div class="export-row">
-          <select id="exportRatio" class="xp-select" aria-label="Tỷ lệ"></select>
-          <label>Chú giải <select id="exportLegendMode" class="xp-select"><option value="full" selected>Đầy đủ</option><option value="used">Chỉ ký tự đang dùng</option><option value="none">Ẩn</option></select></label>
-          <label><input type="checkbox" id="exportTransparent"> Nền trong suốt</label>
-          <input type="text" id="exportNote" class="xp-select" maxlength="48" placeholder="Chú thích / tên bài / ngày..." aria-label="Chú thích phụ">
-          <button type="button" class="xp-btn" id="btnExportClose">Đóng</button>
-          <button type="button" class="xp-btn" id="btnExportDownload">Tải PNG (2×)</button>
-          <button type="button" class="xp-btn" id="btnExportCopy">Copy PNG</button>
-          <label>Dòng/slide <select id="slideLines" class="xp-select"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+        <div class="panel-group">
+          <div class="panel-title">Thiết lập ảnh xuất</div>
+          <div class="form-grid cols-4">
+            <label class="field"><span>Tỷ lệ khung</span><select id="exportRatio" class="xp-select" aria-label="Tỷ lệ"></select></label>
+            <label class="field"><span>Chú giải bảng màu</span><select id="exportLegendMode" class="xp-select"><option value="full" selected>Đầy đủ</option><option value="used">Chỉ ký tự đang dùng</option><option value="none">Ẩn</option></select></label>
+            <label class="field"><span>Dòng / slide (Carousel)</span><select id="slideLines" class="xp-select"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+            <label class="field-check"><input type="checkbox" id="exportTransparent"> <span>Nền trong suốt</span></label>
+          </div>
+          <div class="form-grid">
+            <label class="field"><span>Chú thích (tên bài / ngày...)</span><input type="text" id="exportNote" class="xp-select" maxlength="48" placeholder="VD: Hello XP · 30/12" aria-label="Chú thích phụ"></label>
+            <label class="field"><span>Tag tác giả (để trống = ẩn)</span><input type="text" id="customTagInput" class="xp-select" maxlength="24" placeholder="@diean.nam" aria-label="Tên tag tùy chỉnh"></label>
+          </div>
+        </div>
+        <div class="action-bar">
+          <span id="exportStatus" class="action-note" role="status">Dùng nút X góc trên để đóng cửa sổ.</span>
           <button type="button" class="xp-btn" id="btnCarousel" hidden>Carousel</button>
-          <span id="exportStatus" role="status"></span>
+          <button type="button" class="xp-btn" id="btnExportCopy">Copy PNG</button>
+          <button type="button" class="xp-btn primary-btn" id="btnExportDownload">Tải PNG (2×)</button>
         </div>
       </div>
     </div>
@@ -611,10 +1085,14 @@
       <div class="export-body">
         <canvas id="videoPreviewCanvas"></canvas>
         <div class="video-grid" id="videoTemplates"></div>
-        <div class="export-row">
-          <select id="videoRatio" class="xp-select" aria-label="Tỷ lệ"></select>
-          <label>Nhịp <select id="videoSpeed" class="xp-select"><option value="fast">Nhanh</option><option value="normal" selected>Vừa</option><option value="slow">Chậm</option></select></label>
-          <label><input type="checkbox" id="videoSync" checked> Đồng bộ chú giải</label>
+        <div class="panel-group">
+          <div class="panel-title">Thiết lập video</div>
+          <div class="form-grid cols-4">
+            <label class="field"><span>Tỷ lệ khung</span><select id="videoRatio" class="xp-select" aria-label="Tỷ lệ"></select></label>
+            <label class="field"><span>Nhịp chuyển động</span><select id="videoSpeed" class="xp-select"><option value="fast">Nhanh</option><option value="normal" selected>Vừa</option><option value="slow">Chậm</option></select></label>
+            <label class="field"><span>Tag tác giả</span><input type="text" id="videoTagInput" class="xp-select" maxlength="24" placeholder="@diean.nam" aria-label="Tên tag video"></label>
+            <label class="field-check"><input type="checkbox" id="videoSync" checked> <span>Đồng bộ chú giải</span></label>
+          </div>
         </div>
         <details class="fx-box">
           <summary>Tùy chỉnh hiệu ứng lật</summary>
@@ -632,14 +1110,13 @@
         </details>
         <details class="fx-box">
           <summary>Tùy chọn xuất video</summary>
-          <div class="export-row"><label>Chú giải <select id="videoLegendMode" class="xp-select"><option value="full" selected>Đầy đủ</option><option value="used">Chỉ ký tự đang dùng</option><option value="none">Ẩn</option></select></label><label>Kịch bản <select id="videoFlow" class="xp-select"><option value="loop">Màu → Chữ → Màu</option><option value="reveal">Màu → Chữ</option><option value="encode">Chữ → Màu</option></select></label><label>Giữ chữ <select id="videoHold" class="xp-select"><option value="short">Ngắn (1.0s)</option><option value="auto" selected>Chuẩn (tự động)</option><option value="long">Lâu (3.8s)</option></select></label><label>FPS <select id="videoFps" class="xp-select"><option value="30">30fps</option><option value="60" selected>60fps</option></select></label><label>Độ phân giải <select id="videoScale" class="xp-select"><option value="1">100%</option><option value="0.75">75%</option></select></label></div>
+          <div class="export-row"><label>Chú giải <select id="videoLegendMode" class="xp-select"><option value="full" selected>Đầy đủ</option><option value="used">Chỉ ký tự đang dùng</option><option value="none">Ẩn</option></select></label><label>Kịch bản <select id="videoFlow" class="xp-select"><option value="loop">Màu → Chữ → Màu</option><option value="reveal">Màu → Chữ</option><option value="encode">Chữ → Màu</option></select></label><label>Thứ tự giải mã <select id="videoOrder" class="xp-select"><option value="line" selected>Theo dòng (dễ đọc)</option><option value="tpl">Theo mẫu gốc</option></select></label><label>Giữ chữ <select id="videoHold" class="xp-select"><option value="short">Ngắn (1.0s)</option><option value="auto" selected>Chuẩn (tự động)</option><option value="long">Lâu (3.8s)</option><option value="6">Rất lâu (6s)</option><option value="10">Đọc kỹ (10s)</option><option value="custom">Tự chọn…</option></select></label><label id="videoHoldSecRow" hidden>Số giây <input type="number" id="videoHoldSec" class="xp-select" min="1" max="60" step="0.5" value="8" style="width:72px"></label><label>FPS <select id="videoFps" class="xp-select"><option value="30">30fps</option><option value="60" selected>60fps</option></select></label><label>Độ phân giải <select id="videoScale" class="xp-select"><option value="1">100%</option><option value="0.75">75%</option></select></label></div>
         </details>
-        <div class="export-row" id="videoActions">
-          <span id="videoNote"></span>
+        <div class="action-bar" id="videoActions">
+          <span id="videoNote" class="action-note"></span>
           <button type="button" class="xp-btn" id="btnVideoPlay">Phát / Tạm dừng</button>
           <button type="button" class="xp-btn" id="btnVideoRestart">Xem lại</button>
-          <button type="button" class="xp-btn" id="btnVideoRec">Xuất Video (60fps)</button>
-          <button type="button" class="xp-btn" id="btnVideoDone">Đóng</button>
+          <button type="button" class="xp-btn primary-btn" id="btnVideoRec">Xuất Video (60fps)</button>
         </div>
         <div class="video-status-row" id="videoStatus" hidden>
           <div class="video-progress-track"><div class="video-progress-fill" id="videoProgressFill"></div></div>
@@ -657,10 +1134,10 @@
         <div class="xp-controls"><button class="xp-ctrl close" id="btnShareX" title="Close" type="button">&times;</button></div>
       </div>
       <div class="export-body" style="font:12px Tahoma,sans-serif;color:#000">
-        <label><input type="checkbox" id="shareSetup" checked> Kèm âm thanh &amp; setup</label>
-        <label><input type="checkbox" id="shareHide"> Ẩn chữ gốc (đố người nhận tự soi)</label>
-        <label>Mở thẳng <select id="shareOpen" class="xp-select"><option value="">Màn hình chính</option><option value="video">Mở sẵn Video review</option><option value="export">Mở sẵn xem trước Ảnh</option></select></label>
-        <input type="text" id="shareUrl" class="xp-select" readonly aria-label="Link Share" style="width:100%">
+        <label>M&#x1EAD;t kh&#x1EA9;u gi&#x1EA3;i m&#xE3; (&#x111;&#x1EC3; tr&#x1ED1;ng = kh&#xF4;ng c&#x1EA7;n)
+          <input type="password" id="sharePass" class="xp-select" autocomplete="new-password" style="width:100%"></label>
+<label style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="shareDesign" checked> Áp dụng mẫu thiết kế (người xem thấy như ảnh xuất)</label>
+<input type="text" id="shareUrl" class="xp-select" readonly aria-label="Link Share" style="width:100%">
         <span id="shareInfo"></span>
         <div class="export-row"><span id="shareStatus" role="status" style="margin-right:auto"></span><button type="button" class="xp-btn" id="btnShareCopy">Copy link Share</button></div>
       </div>
@@ -668,6 +1145,39 @@
   </div>
 
   <script>
+    // ---- Windows XP Opening Animation ----
+    (() => {
+      const boot = document.getElementById("xpBoot");
+      if (!boot) return;
+      let closed = false;
+      let canSkip = false;
+      let timer = 0;
+
+      const closeBoot = () => {
+        if (closed) return;
+        closed = true;
+        clearTimeout(timer);
+        boot.classList.add("hide");
+        setTimeout(() => boot.remove(), 480);
+      };
+
+      const startTimer = () => {
+        setTimeout(() => { canSkip = true; }, 350);
+        timer = setTimeout(closeBoot, 2800);
+      };
+
+      requestAnimationFrame(() => requestAnimationFrame(startTimer));
+
+      boot.addEventListener("pointerdown", () => {
+        if (canSkip) closeBoot();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (!canSkip || closed) return;
+        if (["F5", "Control", "Alt", "Meta", "Shift"].includes(e.key) || e.ctrlKey || e.metaKey) return;
+        closeBoot();
+      });
+    })();
+
     const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
     const DIGITS  = "0123456789".split("");
     const SYMBOLS = "`~!@#$%^&*()_-+={[}]|\\;:'\"<,>.?/".split("");
@@ -750,6 +1260,93 @@
 
     const FALLBACK_GLYPH = { base: "#64748b", acc: "#64748b", p: 0 };
     const STYLE_CACHE = {};
+    const LETTER_COLOR_KEY = "chromatic_letter_color_v1";
+    const DEFAULT_LETTER_HEX = "#2563eb";
+    const BASE_LETTER_GLYPHS = {};
+    LETTERS.forEach((ch) => {
+      if (GLYPH_MAP[ch]) BASE_LETTER_GLYPHS[ch] = { ...GLYPH_MAP[ch] };
+    });
+    let activeLetterColor = DEFAULT_LETTER_HEX;
+
+    function hexToHsl(hex) {
+      const n = parseInt(hex.replace("#", ""), 16);
+      const r = ((n >> 16) & 255) / 255;
+      const g = ((n >> 8) & 255) / 255;
+      const b = (n & 255) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+      }
+      return { h, s, l };
+    }
+
+    function hslToHex(h, s, l) {
+      h = ((h % 360) + 360) % 360;
+      s = Math.max(0, Math.min(1, s));
+      l = Math.max(0, Math.min(1, l));
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) [r, g, b] = [c, x, 0];
+      else if (h < 120) [r, g, b] = [x, c, 0];
+      else if (h < 180) [r, g, b] = [0, c, x];
+      else if (h < 240) [r, g, b] = [0, x, c];
+      else if (h < 300) [r, g, b] = [x, 0, c];
+      else [r, g, b] = [c, 0, x];
+      const toHex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, "0");
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    function deriveLetterColor(origHex, refHsl, targetHsl) {
+      if (origHex.toLowerCase() === "#ffffff") return "#ffffff";
+      const o = hexToHsl(origHex);
+      let dH = o.h - refHsl.h;
+      if (dH > 180) dH -= 360;
+      if (dH < -180) dH += 360;
+      const newH = targetHsl.h + dH * 0.85;
+      const satRatio = refHsl.s > 0.01 ? targetHsl.s / refHsl.s : 1;
+      const newS = Math.max(0.08, Math.min(0.98, o.s * Math.max(0.25, Math.min(1.35, satRatio))));
+      const lShift = (targetHsl.l - refHsl.l) * 0.35;
+      const newL = Math.max(0.14, Math.min(0.88, o.l + lShift));
+      return hslToHex(newH, newS, newL);
+    }
+
+    function applyLetterPalette(hex, rerender = true) {
+      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+      activeLetterColor = hex.toLowerCase();
+      const isDefault = activeLetterColor === DEFAULT_LETTER_HEX;
+      const refHsl = hexToHsl(DEFAULT_LETTER_HEX);
+      const targetHsl = hexToHsl(activeLetterColor);
+
+      LETTERS.forEach((ch) => {
+        const orig = BASE_LETTER_GLYPHS[ch];
+        if (!orig) return;
+        GLYPH_MAP[ch] = isDefault
+          ? { ...orig }
+          : {
+              ...orig,
+              base: deriveLetterColor(orig.base, refHsl, targetHsl),
+              acc: deriveLetterColor(orig.acc, refHsl, targetHsl)
+            };
+      });
+
+      Object.keys(STYLE_CACHE).forEach((k) => delete STYLE_CACHE[k]);
+      if (!sharedSession) { try { localStorage.setItem(LETTER_COLOR_KEY, activeLetterColor); } catch (e) {} }
+
+      if (rerender) {
+        if (typeof buildKeyDrawer === "function") buildKeyDrawer();
+        if (typeof renderOutput === "function") renderOutput();
+        if (typeof exportModal !== "undefined" && exportModal.classList.contains("open")) refreshExport();
+        if (typeof videoModal !== "undefined" && videoModal.classList.contains("open")) rebuildVideoScene();
+      }
+    }
 
     function getGlyph(key) {
       return GLYPH_MAP[key] || FALLBACK_GLYPH;
@@ -1070,7 +1667,6 @@
       let finalLines = lineArrays;
       let barW = fitBar(finalLines);
 
-      // Nếu 1 dòng quá dài khiến vạch nhỏ hơn 14px thì tự ngắt dòng cho cân đối poster
       if (barW < 14) {
         const maxCols = Math.max(12, Math.floor(availW / 14));
         const wrapped = wrapLinesIfNeeded(nfcLines, maxCols);
@@ -1129,7 +1725,7 @@
     const keyDrawer = document.getElementById("keyDrawer");
     const btnKey = document.getElementById("btnKey");
     const btnToggleKey = document.getElementById("btnToggleKey");
-    const exportOrient = document.getElementById("exportOrient");
+    const exportOrient = (document.getElementById("exportOrient") || (() => { const el = document.createElement("select"); el.dataset.virtual = "1"; return el; })());
     const canvasOutput = document.getElementById("canvasOutput");
     const textInput = document.getElementById("textInput");
     const readout = document.getElementById("readout");
@@ -1246,7 +1842,7 @@
           bar.dataset.key = key;
 
           const showInfo = () => {
-            if (peeking) return; // đổi readout làm toolbar nhảy dòng, ô trượt khỏi con trỏ
+            if (peeking || (sharedSession && !unlocked)) return;
             readout.textContent = !(key in GLYPH_MAP)
               ? `"${ch}"  ${glyph.base} (chưa có mã)`
               : glyph.p === 0
@@ -1311,7 +1907,6 @@
     function resolveLayoutTheme(defaults, scope) {
       const s = CUSTOM_THEME[scope];
       if (s.presetId === "default") {
-        // Đúng các màu gốc đang dùng trong mẫu
         return { custom: false, bg: defaults.bg, stageBg: defaults.stage, accent: "#3b82f6", stageMuted: "#94a3b8",
           stageMark: "rgba(148,163,184,0.34)", cardBg: "#1b2433", cardText: "#f8fafc", cardBorder: "rgba(148,163,184,0.24)",
           barOutline: null, hinge: "#121720", glint: "rgba(255,255,255,0.07)", breathe: "#93c5fd", scan: "#67e8f9",
@@ -1344,7 +1939,6 @@
     function paintThemeBackground(ctx, W, H, th) {
       let paint = th.bg;
       if (th.bgStyle === "gradient") {
-        // Trục 135°
         const d = (W + H) / 4;
         paint = ctx.createLinearGradient(W / 2 - d, H / 2 - d, W / 2 + d, H / 2 + d);
         paint.addColorStop(0, th.bg);
@@ -1364,13 +1958,668 @@
       ctx.strokeRect(x + 0.375, y + 0.375, w - 0.75, h - 0.75);
     }
 
+    // ---- Custom Size, Frame & Free Layout Studio v2.1 (Image + Video) ----
+    const STYLE_KEY = "chromatic_custom_style_v2";
+    const freshStyle = () => ({
+      artScale: 100,
+      tileRatio: 2.2,
+      tileGap: 0,
+      lineGap: 28,
+      tileRadius: 0,
+      tileBorder: "auto",
+      tileShadow: "none",
+      artAlign: "block",
+      legendScale: 100,
+      legendFontScale: 100,
+      legendStyle: "auto",
+      legendCols: 0,
+      legendPos: "bottom",
+      frameStyle: "auto",
+      frameWidth: 2,
+      frameRadius: 0,
+      frameShadow: "none",
+      stagePad: 58,
+      stagePattern: "none",
+      cornerMarks: "auto",
+      hideStageBg: false,
+      outerBorder: "none",
+      outerPad: 52,
+      showHeader: "auto",
+      headerTitle: "",
+      showMeta: true,
+      showRatioBar: false,
+      showRuler: false,
+      tagPos: "auto"
+    });
+
+    const CUSTOM_STYLE_PRESETS = {
+      poster: {
+        label: "Poster To Rõ",
+        cfg: { artScale: 165, tileGap: 4, tileRadius: 10, legendScale: 160, legendFontScale: 125, legendStyle: "cards", legendCols: 0, frameStyle: "bold", frameWidth: 4, frameRadius: 16, stagePad: 38, showRatioBar: true, cornerMarks: "off" }
+      },
+      pills: {
+        label: "Thẻ Bo Tròn",
+        cfg: { artScale: 135, tileRatio: 1.5, tileGap: 6, tileRadius: 46, tileShadow: "soft", legendScale: 140, legendFontScale: 120, legendStyle: "pills", frameStyle: "none", hideStageBg: true, stagePad: 38, cornerMarks: "off" }
+      },
+      xp: {
+        label: "Cửa Sổ XP",
+        cfg: { artScale: 120, tileGap: 2, legendScale: 130, legendFontScale: 110, legendStyle: "grid", frameStyle: "xp", frameRadius: 6, frameShadow: "soft", outerBorder: "xp", stagePattern: "dots", cornerMarks: "off" }
+      },
+      gallery: {
+        label: "Khung Đôi",
+        cfg: { artScale: 120, tileGap: 3, tileBorder: "light", legendScale: 125, legendStyle: "grid", frameStyle: "double", frameWidth: 2, frameRadius: 0, frameShadow: "soft", stagePad: 84, cornerMarks: "l", stagePattern: "grid" }
+      },
+      minimal: {
+        label: "Tối Giản",
+        cfg: { artScale: 150, tileGap: 0, tileRadius: 0, legendScale: 120, legendFontScale: 115, legendStyle: "micro", showHeader: "off", showMeta: false, frameStyle: "brackets", cornerMarks: "off", tagPos: "footer", stagePad: 38 }
+      },
+      neon: {
+        label: "Neon CRT",
+        cfg: { artScale: 135, tileGap: 4, tileRadius: 12, tileBorder: "accent", tileShadow: "bold", legendScale: 135, legendFontScale: 115, legendStyle: "cards", frameStyle: "neon", frameWidth: 3, frameRadius: 14, frameShadow: "glow", stagePattern: "scan", showRuler: true, cornerMarks: "dot" }
+      }
+    };
+
+    const CUSTOM_STYLE = { sync: true, image: freshStyle(), video: freshStyle() };
+    try {
+      const savedS = JSON.parse(localStorage.getItem(STYLE_KEY)) || {};
+      CUSTOM_STYLE.sync = savedS.sync !== false;
+      ["image", "video"].forEach((sc) => {
+        if (savedS[sc] && typeof savedS[sc] === "object") {
+          Object.assign(CUSTOM_STYLE[sc], freshStyle(), savedS[sc]);
+        }
+      });
+    } catch (e) {}
+
+    const stylePanels = [];
+    let styleFrame = 0;
+
+    function getStyle(scope) {
+      return CUSTOM_STYLE[scope === "video" ? "video" : "image"] || freshStyle();
+    }
+
+    function setCustomStyle(scope, patch) {
+      Object.assign(CUSTOM_STYLE[scope], patch);
+      if (CUSTOM_STYLE.sync) CUSTOM_STYLE[scope === "image" ? "video" : "image"] = { ...CUSTOM_STYLE[scope] };
+      if (!sharedSession) {
+        try { localStorage.setItem(STYLE_KEY, JSON.stringify(CUSTOM_STYLE)); } catch (e) {}
+      }
+      stylePanels.forEach((p) => p.update());
+      if (!styleFrame) styleFrame = requestAnimationFrame(() => {
+        styleFrame = 0;
+        stylePanels.forEach((p) => p.apply());
+      });
+    }
+
+    function styleIsLight(hex) {
+      if (!hex || typeof hex !== "string") return false;
+      const m = hex.trim().match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+      if (!m) return false;
+      let h = m[1];
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      const n = parseInt(h, 16);
+      return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 142;
+    }
+
+    function styleHexRgba(hex, a) {
+      if (!hex || typeof hex !== "string") return `rgba(56,189,248,${a})`;
+      const m = hex.trim().match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+      if (!m) return `rgba(56,189,248,${a})`;
+      let h = m[1];
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      const n = parseInt(h, 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    }
+
+    function styleRoundRect(ctx, x, y, w, h, r) {
+      const rr = Math.max(0, Math.min(Number(r) || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+      ctx.beginPath();
+      if (rr <= 0.1) { ctx.rect(x, y, w, h); return; }
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawLegendText(ctx, text, x, y, color, size, o = {}) {
+      const sz = Math.max(8, Math.round(size));
+      const monoFam = (typeof MONO_FONT !== "undefined" ? MONO_FONT : '"Cascadia Mono", Consolas, "Courier New", monospace');
+      const sansFam = (typeof SANS_FONT !== "undefined" ? SANS_FONT : 'Tahoma, "Segoe UI", Arial, sans-serif');
+      ctx.save();
+      ctx.font = `${o.weight || 700} ${sz}px ${o.sans ? sansFam : monoFam}`;
+      ctx.fillStyle = color;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = o.align || "left";
+      ctx.fillText(text, x, y);
+      const w = ctx.measureText(text).width;
+      ctx.restore();
+      return w;
+    }
+
+    function legendStyleEffective(templateId, st) {
+      if (!st || st.legendStyle === "auto") return templateId === "pure" ? "micro" : "grid";
+      return st.legendStyle;
+    }
+
+    function legendMetricsRaw(w, groups, st, scale, styleMode) {
+      const s = Math.max(0.5, Math.min(2.5, scale));
+      const f = Math.max(0.8, Math.min(2.4, (Number(st.legendFontScale) || 100) / 100));
+      const reqCols = Number(st.legendCols) || 0;
+
+      if (styleMode === "micro") {
+        const total = groups.reduce((sum, g) => sum + g.items.length, 0);
+        const swW = Math.max(6, Math.round(13 * Math.pow(s, 1.15)));
+        const swH = Math.max(12, Math.round(22 * Math.pow(s, 1.1)));
+        const font = Math.max(9, Math.round(13 * Math.pow(s, 1.15) * f));
+        const colGap = Math.max(6, Math.round(8 * Math.min(1.5, s)));
+        const cellW = Math.max(swW, Math.ceil(font * 0.85)) + colGap;
+        const maxCols = Math.max(2, Math.floor(w / cellW));
+        const cols = Math.max(1, Math.min(total || 1, reqCols > 0 ? Math.min(reqCols, maxCols) : maxCols));
+        const rows = Math.max(1, Math.ceil(total / cols));
+        const rowH = swH + font + Math.max(8, Math.round(10 * Math.min(1.4, s)));
+        return { mode: "micro", s, f, swW, swH, font, cellW, cols, rows, rowH, h: rows * rowH, three: false, narrow: false };
+      }
+
+      const isCard = styleMode === "cards" || styleMode === "pills";
+      const swW = Math.max(8, Math.round(15 * Math.pow(s, 1.15)));
+      const swH = Math.max(14, Math.round(26 * Math.pow(s, 1.1)));
+      const font = Math.max(10, Math.round(16 * Math.pow(s, 1.18) * f));
+      const padX = isCard ? Math.round(7 * Math.min(1.5, s)) : 0;
+      const padY = isCard ? Math.round(5 * Math.min(1.4, s)) : 0;
+      const gapIn = Math.max(4, Math.round(6 * Math.min(1.4, s)));
+      const colGap = Math.max(8, Math.round((isCard ? 14 : 12) * Math.min(1.3, s)));
+      const charW = Math.ceil(font * 0.78);
+      const itemW = swW + gapIn + charW + padX * 2;
+      const itemH = Math.max(swH, Math.ceil(font * 1.12)) + padY * 2;
+      const stepW = itemW + colGap;
+
+      const three = styleMode === "grid" && reqCols === 0 && w >= 1360 && s <= 1.15 && f <= 1.15;
+      const narrow = !three && (w < 820 || s > 1.12 || f > 1.15 || isCard || reqCols > 0);
+      const labelW = three || narrow ? 0 : Math.round(96 * Math.min(1.3, s));
+      const availRowW = Math.max(80, w - labelW);
+      const maxCols = Math.max(2, Math.floor((availRowW + colGap) / stepW));
+      const colsPerRow = reqCols > 0 ? Math.max(2, Math.min(reqCols, maxCols)) : Math.min(16, maxCols);
+      const cellW = Math.min(availRowW / colsPerRow, stepW * 1.25);
+      const rowGap = Math.max(6, Math.round((isCard ? 10 : 9) * Math.min(1.25, s)));
+      const rowH = itemH + rowGap;
+      const tagSz = Math.max(10, Math.round(12 * Math.pow(s, 1.05) * Math.min(1.6, f)));
+      const tagH = tagSz + Math.max(8, Math.round(10 * Math.min(1.2, s)));
+      const gapG = Math.max(10, Math.round(16 * Math.min(1.2, s)));
+
+      let h = 0;
+      if (groups.length) {
+        if (three) {
+          const maxRows = Math.max(...groups.map((g) => Math.ceil(g.items.length / g.cols)));
+          h = Math.round(38 * Math.min(1.3, s)) + itemH + (maxRows - 1) * rowH;
+        } else {
+          h = groups.reduce((sum, g) => {
+            const rows = Math.ceil(g.items.length / colsPerRow);
+            return sum + (narrow ? tagH : 0) + (rows - 1) * rowH + itemH;
+          }, gapG * (groups.length - 1));
+        }
+      }
+      return { mode: styleMode, three, narrow, s, f, swW, swH, font, tagSz, padX, padY, gapIn, colGap, itemW, itemH, cellW, colsPerRow, labelW, rowH, tagH, gapG, h };
+    }
+
+    function fitLegendMetrics(w, maxH, groups, st, templateId) {
+      const styleMode = legendStyleEffective(templateId, st);
+      let s = Math.max(0.7, Math.min(2.5, (Number(st.legendScale) || 100) / 100));
+      let m = legendMetricsRaw(w, groups, st, s, styleMode);
+      for (let i = 0; i < 18 && groups.length && m.h > maxH && s > 0.52; i++) {
+        s = Math.max(0.5, s * Math.min(0.93, (maxH / Math.max(1, m.h)) * 1.04));
+        m = legendMetricsRaw(w, groups, st, s, styleMode);
+      }
+      return m;
+    }
+
+    function computeTilesLayout(rawText, box, maxBar, st) {
+      const s = st || freshStyle();
+      const tileRatio = Math.max(0.4, Math.min(4.0, Number(s.tileRatio) || 2.2));
+      const lineGapPct = Math.max(0, Math.min(120, Number.isFinite(Number(s.lineGap)) && s.lineGap !== "" ? Number(s.lineGap) : 28));
+      const gapReq = Math.max(0, Math.min(24, Number(s.tileGap) || 0));
+      const scaledMax = Math.max(10, Math.round(maxBar * ((Number(s.artScale) || 100) / 100)));
+      const nfcLines = (rawText || "").normalize("NFC").split("\n");
+      const lineArrays = nfcLines.map((l) => Array.from(l.replace(/\t/g, " ")));
+      const availW = Math.max(20, box.w);
+      const availH = Math.max(20, box.h);
+
+      const fitBar = (lines) => {
+        let byW = scaledMax;
+        lines.forEach((arr) => {
+          const u = arr.reduce((sum, ch) => sum + (ch === " " ? 1.1 : 1), 0) || 1;
+          const nGaps = Math.max(0, arr.length - 1);
+          const usableGap = Math.min(gapReq, (availW * 0.48) / Math.max(1, nGaps));
+          byW = Math.min(byW, (availW - nGaps * usableGap) / u);
+        });
+        const rows = Math.max(lines.length, 1);
+        const byH = availH / (tileRatio * (rows + (rows - 1) * (lineGapPct / 100)));
+        return Math.floor(Math.min(scaledMax, byW, byH));
+      };
+
+      let finalLines = lineArrays;
+      let barW = fitBar(finalLines);
+      if (barW < 14) {
+        const maxCols = Math.max(10, Math.floor(availW / (14 + gapReq * 0.5)));
+        const wrapped = wrapLinesIfNeeded(nfcLines, maxCols);
+        const wBar = fitBar(wrapped);
+        if (wBar > barW) { finalLines = wrapped; barW = wBar; }
+      }
+
+      barW = Math.max(6, barW);
+      const barH = Math.max(6, Math.round(barW * tileRatio));
+      const spaceW = Math.round(barW * 1.1);
+      const gapY = Math.round(barH * (lineGapPct / 100));
+      const rowWidth = (arr) => arr.reduce((sum, ch) => sum + (ch === " " ? spaceW : barW), 0) + Math.max(0, arr.length - 1) * gapReq;
+      const maxRowPx = Math.max(1, ...finalLines.map(rowWidth));
+      const contentH = Math.max(1, finalLines.length * barH + Math.max(0, finalLines.length - 1) * gapY);
+      const k = Math.min(1, availW / maxRowPx, availH / contentH);
+      const y0 = box.y + (availH - contentH * k) / 2;
+      return { finalLines, barW, barH, spaceW, gapX: gapReq, gapY, maxRowPx, contentH, k, y0, align: s.artAlign || "block", rowWidth, box };
+    }
+
+    function rowStartX(L, arr) {
+      const rw = L.rowWidth(arr) * L.k;
+      const bw = L.maxRowPx * L.k;
+      if (L.align === "left") return L.box.x;
+      if (L.align === "right") return L.box.x + L.box.w - rw;
+      if (L.align === "center") return L.box.x + (L.box.w - rw) / 2;
+      return L.box.x + (L.box.w - bw) / 2;
+    }
+
+    function tileCornerRadius(w, h, pct) {
+      const p = Number(pct) || 0;
+      return p > 0 ? Math.min(w, h) * (p / 100) * 0.5 : 0;
+    }
+
+    function drawTileDropShadow(ctx, x, y, w, h, r, shadowMode, fillHex) {
+      if (!shadowMode || shadowMode === "none") return;
+      ctx.save();
+      if (shadowMode === "bold") {
+        ctx.shadowColor = "rgba(0,0,0,0.48)";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetX = 4;
+        ctx.shadowOffsetY = 5;
+      } else {
+        ctx.shadowColor = "rgba(0,0,0,0.3)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 3;
+      }
+      ctx.fillStyle = fillHex || "#000000";
+      if (r > 0.25) { styleRoundRect(ctx, x, y, w, h, r); ctx.fill(); }
+      else ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+
+    function strokeTileBorder(ctx, x, y, w, h, r, mode, th) {
+      let color = null, lw = 1;
+      if (mode === "light") { color = "rgba(255,255,255,0.68)"; lw = 1.4; }
+      else if (mode === "dark") { color = "rgba(15,23,42,0.58)"; lw = 1.4; }
+      else if (mode === "accent") { color = th.accent || "#3b82f6"; lw = 2; }
+      else if (mode === "auto" || !mode) { color = th.barOutline; lw = 0.75; }
+      if (!color) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      const ins = lw / 2;
+      if (r > 0.25) {
+        styleRoundRect(ctx, x + ins, y + ins, Math.max(1, w - lw), Math.max(1, h - lw), Math.max(0, r - ins));
+        ctx.stroke();
+      } else {
+        ctx.strokeRect(x + ins, y + ins, Math.max(1, w - lw), Math.max(1, h - lw));
+      }
+      ctx.restore();
+    }
+
+    function drawPatternTile(ctx, x, y, w, h, key, st, th, withShadow = true) {
+      const s = st || freshStyle();
+      const rr = tileCornerRadius(w, h, s.tileRadius);
+      if (withShadow) drawTileDropShadow(ctx, x, y, w, h, rr, s.tileShadow, getGlyph(key).base);
+      if (rr > 0.25) {
+        ctx.save();
+        styleRoundRect(ctx, x, y, w, h, rr);
+        ctx.clip();
+        drawPatternOnCanvas(ctx, x, y, w, h, key);
+        ctx.restore();
+      } else {
+        drawPatternOnCanvas(ctx, x, y, w, h, key);
+      }
+      strokeTileBorder(ctx, x, y, w, h, rr, s.tileBorder, th);
+    }
+
+    function drawStageBgPattern(ctx, stage, pattern, r, color) {
+      if (!pattern || pattern === "none") return;
+      ctx.save();
+      styleRoundRect(ctx, stage.x, stage.y, stage.w, stage.h, r);
+      ctx.clip();
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      if (pattern === "dots") {
+        const step = 28;
+        for (let y = stage.y + step / 2; y < stage.y + stage.h; y += step) {
+          for (let x = stage.x + step / 2; x < stage.x + stage.w; x += step) {
+            ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      } else if (pattern === "grid") {
+        const step = 36;
+        for (let x = stage.x + step; x < stage.x + stage.w; x += step) ctx.fillRect(x, stage.y, 1, stage.h);
+        for (let y = stage.y + step; y < stage.y + stage.h; y += step) ctx.fillRect(stage.x, y, stage.w, 1);
+      } else if (pattern === "diag") {
+        const step = 26;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let d = -stage.h; d < stage.w + stage.h; d += step) {
+          ctx.moveTo(stage.x + d, stage.y);
+          ctx.lineTo(stage.x + d - stage.h, stage.y + stage.h);
+        }
+        ctx.stroke();
+      } else if (pattern === "scan") {
+        for (let y = stage.y; y < stage.y + stage.h; y += 4) ctx.fillRect(stage.x, y, stage.w, 1);
+      } else if (pattern === "checker") {
+        const sz = 24;
+        for (let row = 0; row * sz < stage.h; row++) {
+          for (let col = 0; col * sz < stage.w; col++) {
+            if ((row + col) % 2 === 0) ctx.fillRect(stage.x + col * sz, stage.y + row * sz, sz, sz);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawCustomCornerMarks(ctx, stage, mode, color, inset = 22) {
+      if (mode === "off") return;
+      const pts = [
+        [stage.x + inset, stage.y + inset, 1, 1],
+        [stage.x + stage.w - inset, stage.y + inset, -1, 1],
+        [stage.x + inset, stage.y + stage.h - inset, 1, -1],
+        [stage.x + stage.w - inset, stage.y + stage.h - inset, -1, -1]
+      ];
+      ctx.save();
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.5;
+      pts.forEach(([px, py, dx, dy]) => {
+        if (mode === "dot") { ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill(); }
+        else if (mode === "l") {
+          ctx.beginPath(); ctx.moveTo(px + dx * 12, py); ctx.lineTo(px, py); ctx.lineTo(px, py + dy * 12); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(px - 6, py + 0.5); ctx.lineTo(px + 6, py + 0.5); ctx.moveTo(px + 0.5, py - 6); ctx.lineTo(px + 0.5, py + 6); ctx.stroke();
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawXpMiniChrome(ctx, x, y, w, h, r, title, fw) {
+      const rr = Math.max(6, Math.min(12, r || 6));
+      const barH = 34;
+      ctx.save();
+      styleRoundRect(ctx, x, y, w, h, rr);
+      ctx.clip();
+      const grad = ctx.createLinearGradient(0, y, 0, y + barH);
+      grad.addColorStop(0, "#7cc0ff"); grad.addColorStop(0.16, "#3d95ff");
+      grad.addColorStop(0.5, "#0054e3"); grad.addColorStop(0.88, "#003eb3"); grad.addColorStop(1, "#003366");
+      ctx.fillStyle = grad; ctx.fillRect(x, y, w, barH);
+      ctx.fillStyle = "#002366"; ctx.fillRect(x, y + barH - 2, w, 2);
+
+      const ix = x + 10, iy = y + 9;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(ix, iy, 16, 16);
+      ctx.fillStyle = "#002366"; ctx.fillRect(ix + 1, iy + 1, 14, 14);
+      ctx.fillStyle = "#00d4ff"; ctx.fillRect(ix + 2, iy + 2, 5, 5);
+      ctx.fillStyle = "#1d4ed8"; ctx.fillRect(ix + 9, iy + 2, 5, 5);
+      ctx.fillStyle = "#a1a1aa"; ctx.fillRect(ix + 2, iy + 9, 5, 5);
+      ctx.fillStyle = "#ff1744"; ctx.fillRect(ix + 9, iy + 9, 5, 5);
+      drawLegendText(ctx, title || "chromatic.exe", x + 34, y + barH / 2, "#ffffff", 14, { weight: 700, sans: true });
+
+      const bx = x + w - 26, by = y + 7;
+      ["#df4b32", "#1d6ef5", "#1d6ef5"].forEach((col, i) => {
+        const px = bx - i * 23;
+        ctx.fillStyle = col; styleRoundRect(ctx, px, by, 19, 19, 3); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        if (i === 0) {
+          ctx.beginPath(); ctx.moveTo(px + 5, by + 5); ctx.lineTo(px + 14, by + 14); ctx.moveTo(px + 14, by + 5); ctx.lineTo(px + 5, by + 14); ctx.stroke();
+        } else if (i === 1) ctx.strokeRect(px + 5, by + 5, 9, 9);
+        else ctx.fillRect(px + 5, by + 12, 9, 2);
+      });
+      ctx.restore();
+
+      const borderW = Math.max(3, Math.min(8, fw || 3));
+      ctx.save();
+      ctx.strokeStyle = "#0054e3"; ctx.lineWidth = borderW;
+      styleRoundRect(ctx, x + borderW / 2, y + borderW / 2, w - borderW, h - borderW, rr); ctx.stroke();
+      ctx.strokeStyle = "#002366"; ctx.lineWidth = 1.5;
+      styleRoundRect(ctx, x, y, w, h, rr); ctx.stroke();
+      ctx.restore();
+    }
+
+    function applyStageShadow(ctx, mode, accent) {
+      if (mode === "soft") { ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10; }
+      else if (mode === "hard") { ctx.shadowColor = "rgba(0,0,0,0.42)"; ctx.shadowBlur = 0; ctx.shadowOffsetX = 8; ctx.shadowOffsetY = 8; }
+      else if (mode === "glow") { ctx.shadowColor = styleHexRgba(accent || "#38bdf8", 0.65); ctx.shadowBlur = 26; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; }
+    }
+
+    function drawStageFrame(ctx, stage, st, th, isDarkBg, labelTitle) {
+      const fs = st.frameStyle || "auto";
+      if (fs === "none" || fs === "auto") return;
+      const r = Math.max(0, Number(st.frameRadius) || 0);
+      const fw = Math.max(1, Math.min(12, Number(st.frameWidth) || 2));
+      const borderCol = th.custom ? th.accent : (isDarkBg ? "#60a5fa" : "#0f172a");
+      if (fs === "xp") { drawXpMiniChrome(ctx, stage.x, stage.y, stage.w, stage.h, r, labelTitle, fw); return; }
+
+      ctx.save();
+      if (fs === "polaroid") {
+        const pw = Math.max(10, fw * 4);
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = pw;
+        styleRoundRect(ctx, stage.x, stage.y, stage.w, stage.h, Math.min(8, r)); ctx.stroke();
+        ctx.strokeStyle = "rgba(15,23,42,0.2)"; ctx.lineWidth = 1;
+        styleRoundRect(ctx, stage.x - pw / 2, stage.y - pw / 2, stage.w + pw, stage.h + pw, Math.min(8, r)); ctx.stroke();
+      } else if (fs === "thin") {
+        ctx.strokeStyle = borderCol; ctx.lineWidth = fw;
+        styleRoundRect(ctx, stage.x, stage.y, stage.w, stage.h, r); ctx.stroke();
+      } else if (fs === "bold") {
+        ctx.strokeStyle = borderCol; ctx.lineWidth = Math.max(4, fw);
+        styleRoundRect(ctx, stage.x, stage.y, stage.w, stage.h, r); ctx.stroke();
+      } else if (fs === "double") {
+        ctx.strokeStyle = borderCol; ctx.lineWidth = fw;
+        styleRoundRect(ctx, stage.x, stage.y, stage.w, stage.h, r); ctx.stroke();
+        const ins = fw + 6; ctx.globalAlpha = 0.58;
+        styleRoundRect(ctx, stage.x + ins, stage.y + ins, Math.max(4, stage.w - ins * 2), Math.max(4, stage.h - ins * 2), Math.max(0, r - ins)); ctx.stroke();
+      } else if (fs === "dashed") {
+        ctx.setLineDash([12, 8]); ctx.strokeStyle = borderCol; ctx.lineWidth = Math.max(2, fw);
+        styleRoundRect(ctx, stage.x, stage.y, stage.w, stage.h, r); ctx.stroke();
+      } else if (fs === "brackets") {
+        const len = Math.max(24, Math.min(54, stage.w * 0.06));
+        ctx.strokeStyle = borderCol; ctx.lineWidth = Math.max(2.5, fw);
+        const { x, y, w, h } = stage;
+        ctx.beginPath();
+        ctx.moveTo(x + len, y); ctx.lineTo(x, y); ctx.lineTo(x, y + len);
+        ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len);
+        ctx.moveTo(x, y + h - len); ctx.lineTo(x, y + h); ctx.lineTo(x + len, y + h);
+        ctx.moveTo(x + w - len, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - len);
+        ctx.stroke();
+      } else if (fs === "neon") {
+        const glowCol = th.accent || "#38bdf8";
+        ctx.shadowColor = glowCol; ctx.shadowBlur = 18; ctx.strokeStyle = glowCol; ctx.lineWidth = Math.max(2.5, fw);
+        styleRoundRect(ctx, stage.x, stage.y, stage.w, stage.h, r); ctx.stroke();
+        ctx.shadowBlur = 6; ctx.strokeStyle = "#ffffff"; ctx.globalAlpha = 0.72; ctx.lineWidth = 1;
+        styleRoundRect(ctx, stage.x, stage.y, stage.w, stage.h, r); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawOuterBorder(ctx, W, H, mode, th) {
+      if (!mode || mode === "none") return;
+      ctx.save();
+      if (mode === "thin") { ctx.strokeStyle = th.custom ? th.ruleColor : "rgba(15,23,42,0.28)"; ctx.lineWidth = 4; ctx.strokeRect(10, 10, W - 20, H - 20); }
+      else if (mode === "double") {
+        ctx.strokeStyle = th.accent || "#3b82f6"; ctx.lineWidth = 3; ctx.strokeRect(10, 10, W - 20, H - 20);
+        ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.strokeRect(20, 20, W - 40, H - 40);
+      } else if (mode === "accent") { ctx.strokeStyle = th.accent || "#3b82f6"; ctx.lineWidth = 10; ctx.strokeRect(5, 5, W - 10, H - 10); }
+      else if (mode === "xp") {
+        ctx.strokeStyle = "#0054e3"; ctx.lineWidth = 10; ctx.strokeRect(5, 5, W - 10, H - 10);
+        ctx.strokeStyle = "#002366"; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
+      }
+      ctx.restore();
+    }
+
+    function drawPositionedTag(ctx, pos, stage, t, accent) {
+      const tag = (typeof customTagName !== "undefined" ? customTagName : "@diean.nam").trim();
+      if (!tag || pos === "none" || pos === "footer") return;
+      const botY = stage.y + stage.h - (t.bottomLip ? t.bottomLip + 14 : 26);
+      const drawRight = (rx, cy, col, mCol) => {
+        const w = paintText(ctx, tag, rx, cy, col, 16, { weight: 700, align: "right" });
+        const by = paintText(ctx, "BY", rx - w - 6, cy, mCol, 10, { weight: 600, sans: true, align: "right" });
+        fill(ctx, accent, rx - w - by - 17, cy - 7, 3, 14);
+      };
+      const drawLeft = (lx, cy, col, mCol) => {
+        fill(ctx, accent, lx, cy - 7, 3, 14);
+        const by = paintText(ctx, "BY", lx + 10, cy, mCol, 10, { weight: 600, sans: true });
+        paintText(ctx, tag, lx + 10 + by + 6, cy, col, 16, { weight: 700 });
+      };
+      if (pos === "stage-bl") drawLeft(stage.x + 28, botY, t.stageTagInk, t.stageTagMuted);
+      else if (pos === "stage-tr") drawRight(stage.x + stage.w - 28, stage.y + (t.topInset || 0) + 24, t.stageTagInk, t.stageTagMuted);
+      else drawRight(stage.x + stage.w - 28, botY, t.stageTagInk, t.stageTagMuted);
+    }
+
+    function buildStylePanel(scope, onChange) {
+      const box = document.createElement("details");
+      box.className = "fx-box style-box";
+      const presetBtns = Object.entries(CUSTOM_STYLE_PRESETS)
+        .map(([id, p]) => `<button type="button" class="xp-btn" data-spreset="${id}">${p.label}</button>`)
+        .join("");
+      box.innerHTML = `<summary>Tùy chỉnh kích cỡ &amp; khung thiết kế (Ảnh &amp; Video)</summary>
+        <div class="style-sub">Mẫu tùy biến nhanh (thay thế mẫu sẵn)</div>
+        <div class="style-preset-row">${presetBtns}</div>
+        <div class="style-sub">Mảnh màu hiển thị chính</div>
+        <div class="style-grid">
+          <label><span>Cỡ mảnh màu: <output data-out="artScale"></output></span><input type="range" data-sk="artScale" min="50" max="250" step="5"></label>
+          <label><span>Khoảng cách ngang: <output data-out="tileGap"></output></span><input type="range" data-sk="tileGap" min="0" max="20" step="1"></label>
+          <label><span>Khoảng cách dòng: <output data-out="lineGap"></output></span><input type="range" data-sk="lineGap" min="0" max="100" step="2"></label>
+          <label><span>Bo góc mảnh: <output data-out="tileRadius"></output></span><input type="range" data-sk="tileRadius" min="0" max="50" step="2"></label>
+          <label><span>Tỷ lệ dáng mảnh</span><select class="xp-select" data-sk="tileRatio">
+            <option value="0.6">Dẹt ngang (1:0.6)</option><option value="0.8">Thấp (1:0.8)</option><option value="1">Vuông (1:1)</option><option value="1.5">Ngắn (1:1.5)</option>
+            <option value="2.2">Chuẩn (1:2.2)</option><option value="3">Cao (1:3.0)</option><option value="3.8">Dài (1:3.8)</option>
+          </select></label>
+          <label><span>Viền mảnh màu</span><select class="xp-select" data-sk="tileBorder">
+            <option value="auto">Theo mẫu</option><option value="none">Không viền</option>
+            <option value="light">Mảnh sáng</option><option value="dark">Mảnh tối</option><option value="accent">Màu nhấn</option>
+          </select></label>
+          <label><span>Bóng từng mảnh</span><select class="xp-select" data-sk="tileShadow">
+            <option value="none">Không</option><option value="soft">Dịu nhẹ</option><option value="bold">Nổi đậm</option>
+          </select></label>
+          <label><span>Căn lề dòng mảnh</span><select class="xp-select" data-sk="artAlign">
+            <option value="block">Giữa khối</option><option value="center">Giữa từng dòng</option>
+            <option value="left">Căn trái</option><option value="right">Căn phải</option>
+          </select></label>
+        </div>
+        <div class="style-sub">Bảng mã màu &amp; chữ mã (phóng to thật, tự xếp gọn)</div>
+        <div class="style-grid">
+          <label><span>Cỡ bảng mã &amp; ô màu: <output data-out="legendScale"></output></span><input type="range" data-sk="legendScale" min="70" max="250" step="5"></label>
+          <label><span>Cỡ chữ mã: <output data-out="legendFontScale"></output></span><input type="range" data-sk="legendFontScale" min="80" max="240" step="5"></label>
+          <label><span>Kiểu bảng mã</span><select class="xp-select" data-sk="legendStyle">
+            <option value="auto">Theo mẫu</option><option value="grid">Lưới chuẩn lớn</option>
+            <option value="cards">Thẻ bo góc</option><option value="pills">Nhãn viên thuốc</option><option value="micro">Thanh gọn</option>
+          </select></label>
+          <label><span>Số cột / hàng</span><select class="xp-select" data-sk="legendCols">
+            <option value="0">Tự xếp gọn</option><option value="4">4 cột</option><option value="6">6 cột</option>
+            <option value="8">8 cột</option><option value="10">10 cột</option><option value="13">13 cột</option><option value="16">16 cột</option>
+          </select></label>
+          <label><span>Vị trí bảng mã</span><select class="xp-select" data-sk="legendPos">
+            <option value="bottom">Dưới sân khấu</option><option value="top">Trên sân khấu</option>
+          </select></label>
+        </div>
+        <div class="style-sub">Thiết kế khung &amp; bố cục nâng cao</div>
+        <div class="style-grid">
+          <label><span>Kiểu viền khung</span><select class="xp-select" data-sk="frameStyle">
+            <option value="auto">Theo mẫu</option><option value="none">Không viền</option>
+            <option value="thin">Viền mảnh</option><option value="bold">Viền đậm</option>
+            <option value="double">Viền đôi</option><option value="dashed">Nét đứt</option>
+            <option value="brackets">Ngoặc 4 góc</option><option value="polaroid">Polaroid</option>
+            <option value="xp">Cửa sổ XP</option><option value="neon">Neon Glow</option>
+          </select></label>
+          <label><span>Độ dày viền: <output data-out="frameWidth"></output></span><input type="range" data-sk="frameWidth" min="1" max="12" step="1"></label>
+          <label><span>Bo góc khung: <output data-out="frameRadius"></output></span><input type="range" data-sk="frameRadius" min="0" max="48" step="2"></label>
+          <label><span>Đổ bóng khung</span><select class="xp-select" data-sk="frameShadow">
+            <option value="none">Không</option><option value="soft">Bóng dịu</option><option value="hard">Bóng cứng</option><option value="glow">Phát sáng</option>
+          </select></label>
+          <label><span>Đệm trong khung: <output data-out="stagePad"></output></span><input type="range" data-sk="stagePad" min="16" max="116" step="4"></label>
+          <label><span>Họa tiết nền khung</span><select class="xp-select" data-sk="stagePattern">
+            <option value="none">Trơn</option><option value="dots">Chấm bi</option><option value="grid">Lưới mảnh</option>
+            <option value="diag">Sọc chéo</option><option value="scan">Scanlines CRT</option><option value="checker">Ô mờ</option>
+          </select></label>
+          <label><span>Dấu ngắm góc</span><select class="xp-select" data-sk="cornerMarks">
+            <option value="auto">Theo mẫu</option><option value="cross">Chữ thập (+)</option>
+            <option value="l">Ngoặc L</option><option value="dot">Chấm tròn</option><option value="off">Ẩn</option>
+          </select></label>
+          <label><span>Viền ngoài toàn ảnh</span><select class="xp-select" data-sk="outerBorder">
+            <option value="none">Không</option><option value="thin">Viền mảnh</option>
+            <option value="double">Viền đôi</option><option value="accent">Viền màu nhấn</option><option value="xp">Viền XP</option>
+          </select></label>
+          <label><span>Lề ngoài toàn ảnh: <output data-out="outerPad"></output></span><input type="range" data-sk="outerPad" min="20" max="96" step="4"></label>
+          <label><span>Thanh tiêu đề trên</span><select class="xp-select" data-sk="showHeader">
+            <option value="auto">Theo mẫu</option><option value="on">Luôn hiện</option><option value="off">Ẩn</option>
+          </select></label>
+          <label><span>Vị trí tag tác giả</span><select class="xp-select" data-sk="tagPos">
+            <option value="auto">Theo mẫu</option><option value="stage-br">Trong khung · Dưới phải</option>
+            <option value="stage-bl">Trong khung · Dưới trái</option><option value="stage-tr">Trong khung · Trên phải</option>
+            <option value="footer">Chân trang ngoài</option><option value="none">Ẩn</option>
+          </select></label>
+          <label><span>Tiêu đề riêng (thay CHROMATIC)</span><input type="text" class="xp-select" data-sk="headerTitle" maxlength="28" placeholder="CHROMATIC"></label>
+        </div>
+        <div class="style-check-row">
+          <label><input type="checkbox" data-sk="showMeta"> Thông số (L·C)</label>
+          <label><input type="checkbox" data-sk="showRatioBar"> Thanh tỷ lệ màu</label>
+          <label><input type="checkbox" data-sk="showRuler"> Thước số cột</label>
+          <label><input type="checkbox" data-sk="hideStageBg"> Ẩn nền sân khấu</label>
+          <label><input type="checkbox" data-ssync> Đồng bộ Ảnh &amp; Video</label>
+          <button type="button" class="xp-btn" data-sreset style="margin-left:auto">Đặt lại</button>
+        </div>`;
+
+      const unitMap = { artScale: "%", tileGap: "px", lineGap: "%", tileRadius: "%", legendScale: "%", legendFontScale: "%", frameWidth: "px", frameRadius: "px", stagePad: "px", outerPad: "px" };
+      const numericKeys = new Set(["artScale", "tileRatio", "tileGap", "lineGap", "tileRadius", "legendScale", "legendFontScale", "legendCols", "frameWidth", "frameRadius", "stagePad", "outerPad"]);
+      const readVal = (el) => el.type === "checkbox" ? el.checked : (numericKeys.has(el.dataset.sk) ? Number(el.value) : el.value);
+
+      const update = () => {
+        const st = getStyle(scope);
+        box.querySelectorAll("[data-sk]").forEach((el) => {
+          const k = el.dataset.sk;
+          if (el.type === "checkbox") el.checked = Boolean(st[k]);
+          else if (el !== document.activeElement || el.type !== "text") el.value = String(st[k]);
+          const out = box.querySelector(`[data-out="${k}"]`);
+          if (out) out.textContent = `${st[k]}${unitMap[k] || ""}`;
+        });
+        box.querySelector("[data-ssync]").checked = CUSTOM_STYLE.sync;
+      };
+
+      box.addEventListener("input", (e) => { const k = e.target.dataset.sk; if (k) setCustomStyle(scope, { [k]: readVal(e.target) }); });
+      box.addEventListener("change", (e) => {
+        if (e.target.hasAttribute("data-ssync")) {
+          CUSTOM_STYLE.sync = e.target.checked;
+          if (CUSTOM_STYLE.sync) CUSTOM_STYLE[scope === "image" ? "video" : "image"] = { ...CUSTOM_STYLE[scope] };
+          if (!sharedSession) try { localStorage.setItem(STYLE_KEY, JSON.stringify(CUSTOM_STYLE)); } catch (err) {}
+          stylePanels.forEach((p) => { p.update(); p.apply(); });
+          return;
+        }
+        const k = e.target.dataset.sk;
+        if (k) setCustomStyle(scope, { [k]: readVal(e.target) });
+      });
+      box.addEventListener("click", (e) => {
+        const pid = e.target.dataset.spreset;
+        if (pid && CUSTOM_STYLE_PRESETS[pid]) setCustomStyle(scope, { ...freshStyle(), ...CUSTOM_STYLE_PRESETS[pid].cfg });
+        if (e.target.hasAttribute("data-sreset")) setCustomStyle(scope, freshStyle());
+      });
+
+      stylePanels.push({ update, apply: onChange });
+      update();
+      return box;
+    }
+
     const themePanels = [];
     let themeFrame = 0;
 
     function setTheme(scope, patch) {
       const st = CUSTOM_THEME[scope];
       if (st.presetId === "default" && !patch.presetId) {
-        // Bắt đầu chỉnh từ chính màu của mẫu đang xem
         const tpl = scope === "image" ? IMAGE_TEMPLATES[activeTemplate]
           : { ...IMAGE_TEMPLATES[VIDEO_TEMPLATES[V.template].image], ...VIDEO_TEMPLATES[V.template].theme };
         Object.assign(st, { bg: tpl.bg, stageBg: tpl.stage || tpl.bg, presetId: "custom" });
@@ -1470,36 +2719,73 @@
       ctx.fillRect(x, y, w, h);
     }
 
+    const TAG_STORAGE_KEY = "chromatic_custom_tag_v1";
+    let customTagName = "@diean.nam";
+    try {
+      const savedTag = localStorage.getItem(TAG_STORAGE_KEY);
+      if (savedTag !== null) customTagName = savedTag;
+    } catch (e) {}
+
     function drawByTag(ctx, rightX, cy, color, muted = "#8391a7", accent = "#3b82f6") {
-      const w = paintText(ctx, "@diean.nam", rightX, cy, color, 16, { weight: 700, align: "right" });
+      const tag = (customTagName || "").trim();
+      if (!tag) return;
+      const w = paintText(ctx, tag, rightX, cy, color, 16, { weight: 700, align: "right" });
       const by = paintText(ctx, "BY", rightX - w - 6, cy, muted, 10, { weight: 600, sans: true, align: "right" });
       fill(ctx, accent, rightX - w - by - 17, cy - 7, 3, 14);
     }
 
-    function drawArt(ctx, rawText, r, maxBar, outline) {
-      if (!rawText.length) {
-        fill(ctx, "#94a3b8", r.x + r.w / 2 - 20, r.y + r.h / 2, 40, 1);
-        return null;
+    // Màu chữ fade mượt theo độ sáng của nền: trắng trên nền tối/vừa, chuyển dần sang tông đậm cùng màu nền khi nền rất sáng
+    function fadeInk([r, g, b, a]) {
+      if (a < 128) { // nền trong suốt: theo tuỳ chọn màu chữ
+        return { color: CUSTOM_THEME.image.inkMode !== "light" ? "#0f172a" : "#ffffff", shadow: "transparent", blur: 0 };
       }
-      const L = computeArtworkLayout(rawText, r.w, r.h, maxBar);
-      const k = Math.min(1, r.w / Math.max(1, L.maxRowPx), r.h / Math.max(1, L.contentH));
-      const x0 = Math.floor(r.x + (r.w - L.maxRowPx * k) / 2);
-      const y0 = Math.floor(r.y + (r.h - L.contentH * k) / 2);
+      const luma = r * 0.299 + g * 0.587 + b * 0.114;
+      let t = Math.max(0, Math.min(1, (luma - 165) / 55));
+      t = t * t * (3 - 2 * t); // smoothstep
+      const deep = [r, g, b].map((v) => v * 0.28);
+      const mix = deep.map((v) => Math.round(255 + (v - 255) * t));
+      // bóng cùng tông giữ chữ trắng dễ đọc trên nền sáng
+      const alpha = (Math.max(0, Math.min(1, (luma - 80) / 100)) * 0.55 * (1 - t)).toFixed(2);
+      return { color: `rgb(${mix.join(",")})`, shadow: `rgba(${deep.map(Math.round).join(",")},${alpha})`, blur: 4 };
+    }
+
+    let artMode = null;
+    function drawArt(ctx, rawText, r, maxBar, outline, st = freshStyle(), th = {}) {
+      if (!rawText.length) { fill(ctx, "#94a3b8", r.x + r.w / 2 - 20, r.y + r.h / 2, 40, 1); return null; }
+      const L = computeTilesLayout(rawText, r, maxBar, st);
       ctx.save();
-      ctx.translate(x0, y0);
-      ctx.scale(k, k);
+      ctx.translate(0, L.y0);
       L.finalLines.forEach((arr, row) => {
-        let x = 0;
+        let x = rowStartX(L, arr);
+        const ry = row * (L.barH + L.gapY) * L.k;
+        const w = L.barW * L.k, h = L.barH * L.k;
         arr.forEach((ch) => {
           if (ch !== " ") {
-            drawPatternOnCanvas(ctx, x, row * (L.barH + L.gapY), L.barW, L.barH, normalizeChar(ch));
-            barEdge(ctx, outline, x, row * (L.barH + L.gapY), L.barW, L.barH);
+            const key = normalizeChar(ch);
+            if (artMode) {
+              const m = ctx.getTransform();
+              artMode.tiles.push({ x: m.a * x + m.e, y: m.d * ry + m.f, w: m.a * w, h: m.d * h });
+            }
+            if (!artMode || artMode.kind === "enc") drawPatternTile(ctx, x, ry, w, h, key, st, { ...th, barOutline: outline }, true);
+            else if (artMode.kind === "plain") {
+              const m = ctx.getTransform();
+              const px = ctx.getImageData(Math.round(m.a * (x + w / 2) + m.e), Math.round(m.d * (ry + h / 2) + m.f), 1, 1).data;
+              const ink = fadeInk(px);
+              ctx.fillStyle = ink.color;
+              ctx.shadowColor = ink.shadow;
+              ctx.shadowBlur = ink.blur * m.a;
+              ctx.shadowOffsetY = m.d;
+              ctx.font = `700 ${Math.min(h * 0.8, w * 1.45)}px Consolas, "Roboto Mono", monospace`;
+              ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText(ch, x + w / 2, ry + h / 2, w);
+            }
           }
-          x += ch === " " ? L.spaceW : L.barW;
+          x += ((ch === " " ? L.spaceW : L.barW) + L.gapX) * L.k;
         });
       });
       ctx.restore();
-      return { x: x0, barW: L.barW * k, cols: Math.round(L.maxRowPx / L.barW) };
+      const firstX = L.finalLines.length ? rowStartX(L, L.finalLines[0]) : r.x;
+      return { x: firstX, barW: (L.barW + L.gapX) * L.k, cols: Math.max(...L.finalLines.map((a) => a.length), 1), lines: L.finalLines.length };
     }
 
     function legendGroups(mode, rawText) {
@@ -1513,39 +2799,86 @@
       let h = 0;
       if (groups.length) {
         h = three
-          ? 62 + 38 * (Math.max(...groups.map((g) => Math.ceil(g.items.length / g.cols))) - 1)
-          : groups.reduce((sum, g) => sum + (narrow ? 22 : 0) + (Math.ceil(g.items.length / 13) - 1) * 34 + 22, 32 * (groups.length - 1));
+          ? 64 + 40 * (Math.max(...groups.map((g) => Math.ceil(g.items.length / g.cols))) - 1)
+          : groups.reduce((sum, g) => sum + (narrow ? 22 : 0) + (Math.ceil(g.items.length / 13) - 1) * 36 + 24, 32 * (groups.length - 1));
       }
       return { three, narrow, h };
     }
 
-    function drawLegend(ctx, x, y, w, t, groups) {
-      const m = legendMetrics(w, groups);
-      const swatch = (ch, sx, sy) => {
-        if (legendSink) legendSink[ch] = { x: Math.round(sx), y: sy };
-        drawLegendSwatch(ctx, Math.round(sx), sy, 10, 22, ch);
-        ctx.strokeStyle = t.edge;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(Math.round(sx) - 0.5, sy - 0.5, 11, 23);
-        paintText(ctx, ch, Math.round(sx) + 15, sy + 11.5, t.ink, 12);
-      };
-      let gx = x;
-      let gy = y;
-      groups.forEach((g, n0) => {
-        const cols = m.three ? Math.min(g.cols, g.items.length) : 13;
-        const gw = m.three ? Math.max(120, (w - 80) * g.wide / 1400 * cols / g.cols) : w;
-        const labelW = m.three || m.narrow ? 0 : 112;
-        fill(ctx, g.color, gx, gy + 3, 6, 6);
-        paintText(ctx, `${m.three ? ["LETTERS", "NUMBERS", "SYMBOLS"][g.i] : g.tag}  ${g.items.length}`, gx + 13, gy + 6.5, t.ink, 10, { weight: 700, sans: true, track: "1.4px" });
-        const top = gy + (m.three ? 40 : m.narrow ? 22 : 0);
-        const rowH = m.three ? 38 : 34;
-        if (m.three) fill(ctx, t.rule, gx, gy + 22, gw, 1);
-        g.items.forEach((ch, n) => swatch(ch, gx + labelW + (n % cols) * ((gw - labelW) / cols), top + Math.floor(n / cols) * rowH));
-        if (m.three) {
-          gx += gw + 40;
+    function drawLegend(ctx, x, y, w, t, groups, m) {
+      if (!groups.length || !m) return;
+      if (m.mode === "micro") {
+        const all = groups.flatMap((g) => g.items);
+        const step = w / m.cols;
+        all.forEach((ch, idx) => {
+          const col = idx % m.cols;
+          const row = Math.floor(idx / m.cols);
+          const cx = Math.round(x + col * step + (step - m.swW) / 2);
+          const cy = Math.round(y + row * m.rowH);
+          if (legendSink) legendSink[ch] = { x: cx, y: cy, w: m.swW, h: m.swH };
+          drawLegendSwatch(ctx, cx, cy, m.swW, m.swH, ch);
+          ctx.strokeStyle = t.edge; ctx.lineWidth = 1;
+          ctx.strokeRect(cx - 0.5, cy - 0.5, m.swW + 1, m.swH + 1);
+          drawLegendText(ctx, ch, cx + m.swW / 2, cy + m.swH + Math.round(m.font * 0.62) + 3, t.sub, m.font, { align: "center", weight: 700 });
+        });
+        return;
+      }
+
+      const isCard = m.mode === "cards";
+      const isPill = m.mode === "pills";
+      const lightBg = styleIsLight(t.bg);
+      const cardBg = lightBg ? "rgba(15,23,42,0.05)" : "rgba(255,255,255,0.08)";
+      const cardBd = lightBg ? "rgba(15,23,42,0.18)" : "rgba(255,255,255,0.22)";
+
+      const swatch = (ch, sx, sy, slotW) => {
+        const bx = Math.round(sx);
+        const by = Math.round(sy);
+        if (isCard || isPill) {
+          const cw = Math.max(m.itemW, Math.round(slotW - Math.max(4, m.colGap * 0.45)));
+          const rad = isPill ? m.itemH / 2 : Math.max(4, Math.round(6 * Math.min(1.5, m.s)));
+          ctx.save();
+          styleRoundRect(ctx, bx, by, cw, m.itemH, rad);
+          ctx.fillStyle = cardBg; ctx.fill();
+          ctx.strokeStyle = cardBd; ctx.lineWidth = 1; ctx.stroke();
+          ctx.restore();
+          const ix = bx + m.padX + (isPill ? 2 : 0);
+          const iy = Math.round(by + (m.itemH - m.swH) / 2);
+          if (legendSink) legendSink[ch] = { x: ix, y: iy, w: m.swW, h: m.swH };
+          if (isPill) {
+            ctx.save(); styleRoundRect(ctx, ix, iy, m.swW, m.swH, m.swW / 2); ctx.clip();
+            drawLegendSwatch(ctx, ix, iy, m.swW, m.swH, ch);
+            ctx.restore();
+          } else {
+            drawLegendSwatch(ctx, ix, iy, m.swW, m.swH, ch);
+            ctx.strokeStyle = t.edge; ctx.lineWidth = 1; ctx.strokeRect(ix - 0.5, iy - 0.5, m.swW + 1, m.swH + 1);
+          }
+          drawLegendText(ctx, ch, ix + m.swW + m.gapIn, by + m.itemH / 2 + 1, t.ink, m.font, { weight: 700 });
         } else {
-          gy = top + (Math.ceil(g.items.length / cols) - 1) * rowH + 22 + 32;
-          if (n0 < groups.length - 1) fill(ctx, t.rule, x, gy - 16, w, 1);
+          const iy = Math.round(by + (m.itemH - m.swH) / 2);
+          if (legendSink) legendSink[ch] = { x: bx, y: iy, w: m.swW, h: m.swH };
+          drawLegendSwatch(ctx, bx, iy, m.swW, m.swH, ch);
+          ctx.strokeStyle = t.edge; ctx.lineWidth = 1; ctx.strokeRect(bx - 0.5, iy - 0.5, m.swW + 1, m.swH + 1);
+          drawLegendText(ctx, ch, bx + m.swW + m.gapIn, by + m.itemH / 2 + 1, t.ink, m.font, { weight: 700 });
+        }
+      };
+
+      let gx = x, gy = y;
+      groups.forEach((g, n0) => {
+        const cols = m.three ? Math.min(g.cols, g.items.length) : m.colsPerRow;
+        const gw = m.three ? Math.max(120, (w - 80) * g.wide / 1400 * cols / g.cols) : w;
+        const labelW = m.three || m.narrow ? 0 : m.labelW;
+        const dotSz = Math.max(6, Math.round(m.tagSz * 0.48));
+        const tagY = (m.three || m.narrow) ? (gy + Math.round(m.tagSz * 0.55)) : (gy + m.itemH / 2);
+        fill(ctx, g.color, gx, tagY - dotSz / 2, dotSz, dotSz);
+        drawLegendText(ctx, `${m.three ? ["LETTERS", "NUMBERS", "SYMBOLS"][g.i] : g.tag}  ${g.items.length}`, gx + dotSz + Math.max(6, Math.round(m.tagSz * 0.45)), tagY + 0.5, t.ink, m.tagSz, { weight: 700, sans: true });
+        const top = gy + (m.three ? Math.round(38 * Math.min(1.3, m.s)) : m.narrow ? m.tagH : 0);
+        if (m.three) fill(ctx, t.rule, gx, gy + Math.round(m.tagSz * 1.45), gw, 1);
+        const slotW = m.three ? ((gw - labelW) / cols) : m.cellW;
+        g.items.forEach((ch, n) => swatch(ch, gx + labelW + (n % cols) * slotW, top + Math.floor(n / cols) * m.rowH, slotW));
+        if (m.three) gx += gw + 40;
+        else {
+          gy = top + (Math.ceil(g.items.length / cols) - 1) * m.rowH + m.itemH + m.gapG;
+          if (n0 < groups.length - 1) fill(ctx, t.rule, x, gy - m.gapG / 2, w, 1);
         }
       });
     }
@@ -1555,9 +2888,9 @@
       const pitch = Math.min(28, w / all.length);
       all.forEach((ch, i) => {
         const cx = x + i * pitch;
-        drawLegendSwatch(ctx, cx + 1, y, Math.min(9, pitch - 3), 16, ch);
-        barEdge(ctx, t.edge, cx + 1, y, Math.min(9, pitch - 3), 16);
-        paintText(ctx, ch, cx + 1 + Math.min(9, pitch - 3) / 2, y + 25, t.sub, 9, { align: "center" });
+        drawLegendSwatch(ctx, cx + 1, y, Math.min(10, pitch - 3), 18, ch);
+        barEdge(ctx, t.edge, cx + 1, y, Math.min(10, pitch - 3), 18);
+        paintText(ctx, ch, cx + 1 + Math.min(10, pitch - 3) / 2, y + 27, t.sub, 10, { align: "center", weight: 600 });
       });
     }
 
@@ -1584,13 +2917,13 @@
       });
     }
 
-    // Vẽ theo toạ độ logic của tỷ lệ; nơi gọi tự ctx.scale. Trả về kích thước sân khấu.
     function renderImageTemplate(ctx, templateId, ratioId, rawText, legendMode, skipArt, theme, scope = "image", opts = {}) {
       const groups = legendGroups(legendMode, rawText);
       const showLegend = groups.length > 0;
       const clear = !!opts.transparent;
       const note = (opts.note || "").trim();
       const id = IMAGE_TEMPLATES[templateId] ? templateId : "editorial";
+      const st = getStyle(scope);
       const own = { ...IMAGE_TEMPLATES[id], ...theme };
       const th = resolveLayoutTheme(own, scope);
       let t = th.custom ? { ...own, bg: th.bg, ink: th.ink, sub: th.mutedInk, rule: th.ruleColor, stage: th.stageBg, edge: th.swatchStroke } : own;
@@ -1600,16 +2933,57 @@
         muted = light ? "#cbd5e1" : "#334155";
         t = { ...t, ink: light ? "#f8fafc" : "#0f172a", sub: muted, rule: light ? "rgba(255,255,255,0.35)" : "rgba(15,23,42,0.25)", edge: light ? "rgba(255,255,255,0.35)" : "rgba(15,23,42,0.3)" };
       }
-      const ratio = { id: ratioId, ...ASPECT_RATIOS[ratioId] };
+
+      const baseRatio = { id: ratioId, ...ASPECT_RATIOS[ratioId] };
+      const oPad = Math.max(20, Math.min(96, Number(st.outerPad) || baseRatio.padX));
+      const ratio = { ...baseRatio, padX: oPad, padY: Math.max(20, Math.min(oPad, 72)) };
       const safe = computeSafeBounds(ratio);
       const { x, y, w, bottom, right } = safe;
       const chars = Array.from(rawText.replace(/\n/g, "")).length;
       const pad = (v) => String(v).padStart(2, "0");
-      const stage = { x, y: y + 44, w, h: 0 };
+
+      const headerOn = st.showHeader === "on" || (st.showHeader === "auto" && id !== "pure");
+      const topBarH = headerOn ? 44 : 0;
+      const stageRadius = Math.max(0, Number(st.frameRadius) || 0);
+      const topInset = st.frameStyle === "xp" ? 34 : 0;
+      const bottomLip = st.frameStyle === "polaroid" ? 42 : 0;
+      const stageBgOn = !clear && !st.hideStageBg && (id !== "pure" || th.custom || st.frameStyle !== "auto" || st.stagePattern !== "none" || st.frameShadow !== "none");
+      const stageInk = clear ? t.ink : (stageBgOn ? (th.custom ? th.stageInk : "#f8fafc") : t.ink);
+      const stageMuted = clear ? t.sub : (stageBgOn ? (th.custom ? th.stageMuted : "#94a3b8") : t.sub);
+      t.stageTagInk = stageInk; t.stageTagMuted = stageMuted; t.topInset = topInset; t.bottomLip = bottomLip;
+
+      const split = id === "bauhaus" && ratio.mode === "wide" && st.legendPos === "bottom" && st.legendStyle === "auto";
+      const gap = 32;
+      const sideW = split ? Math.floor((w - gap) * 0.32) : 0;
+      const stageW = split ? w - gap - sideW : w;
+      const legendW = split ? sideW : w;
+
+      const footerSlot = (id === "gallery" || id === "blueprint" || st.tagPos === "footer") ? 46 : 0;
+      const ratioSlot = (st.showRatioBar || (id === "bauhaus" && !split)) ? 58 : 0;
+      const availForLegend = Math.floor((safe.h - topBarH - footerSlot - ratioSlot) * (split ? 0.8 : 0.72));
+      const lMetrics = showLegend ? fitLegendMetrics(legendW, Math.max(80, availForLegend), groups, st, id) : null;
+      const legendH = lMetrics ? lMetrics.h : 0;
+      const legendPad = legendH ? 22 : 0;
+
+      const legendOnTop = showLegend && !split && st.legendPos === "top";
+      const stageY = y + topBarH + (legendOnTop ? legendH + legendPad : 0);
+      const below = split ? 0 : footerSlot + ratioSlot + (!legendOnTop && legendH ? legendH + legendPad : 0);
+      const stageH = Math.max(110, bottom - below - stageY);
+      const stage = { x, y: stageY, w: stageW, h: stageH };
+
+      const padPx = Math.max(16, Math.min(116, Number(st.stagePad) || 58));
+      const padX = Math.min(padPx, Math.floor(stage.w * 0.22));
+      const padY = Math.min(padPx, Math.floor((stage.h - topInset - bottomLip) * 0.22));
+      const tagBotSpace = (st.tagPos === "stage-br" || st.tagPos === "stage-bl" || (st.tagPos === "auto" && (id === "editorial" || id === "bauhaus")) || note) ? 28 : 0;
+      const artBox = {
+        x: stage.x + padX,
+        y: stage.y + topInset + padY + (st.showRuler || id === "blueprint" ? 10 : 0),
+        w: Math.max(40, stage.w - padX * 2),
+        h: Math.max(40, stage.h - topInset - bottomLip - padY * 2 - tagBotSpace)
+      };
 
       ctx.save();
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
       if (!clear && th.custom) paintThemeBackground(ctx, ratio.w, ratio.h, th);
       else if (!clear) fill(ctx, t.bg, 0, 0, ratio.w, ratio.h);
 
@@ -1618,106 +2992,103 @@
         for (let gx = 0; gx < ratio.w; gx += 40) fill(ctx, line, gx, 0, 1, ratio.h);
         for (let gy = 0; gy < ratio.h; gy += 40) fill(ctx, line, 0, gy, ratio.w, 1);
         [[20, 20], [ratio.w - 20, 20], [20, ratio.h - 20], [ratio.w - 20, ratio.h - 20]].forEach(([px, py]) => {
-          fill(ctx, t.ink, px - 12, py, 25, 1);
-          fill(ctx, t.ink, px, py - 12, 1, 25);
+          fill(ctx, t.ink, px - 12, py, 25, 1); fill(ctx, t.ink, px, py - 12, 1, 25);
         });
       }
+      if (id === "pure" && !clear && st.outerBorder === "none") { ctx.strokeStyle = t.rule; ctx.lineWidth = 40; ctx.strokeRect(0, 0, ratio.w, ratio.h); }
+      if (!clear) drawOuterBorder(ctx, ratio.w, ratio.h, st.outerBorder, th);
 
-      if (id === "pure") {
-        const edge = 20;
-        ctx.strokeStyle = t.rule;
-        ctx.lineWidth = edge * 2;
-        if (!clear) ctx.strokeRect(0, 0, ratio.w, ratio.h);
-        const foot = showLegend ? 80 : 34;
-        Object.assign(stage, { y, h: bottom - y - foot });
-        if (th.custom && !clear) fill(ctx, t.stage, stage.x, stage.y, stage.w, stage.h);
-        const m = th.custom ? 24 : 0;
-        if (!skipArt) drawArt(ctx, rawText, { x: stage.x + m, y: stage.y + m, w: stage.w - m * 2, h: stage.h - m * 2 }, 110, th.barOutline);
-        drawByTag(ctx, right, bottom - (showLegend ? 58 : 8), t.ink, muted, th.accent);
-        if (opts.page) paintText(ctx, opts.page, x, bottom - (showLegend ? 58 : 8), t.ink, 14, { weight: 700 });
-        if (showLegend) drawMicroKey(ctx, x, bottom - 30, w, t, groups);
-        ctx.restore();
-        return { stageW: stage.w, stageH: stage.h, stage, theme: th };
+      if (headerOn) {
+        GROUPS.forEach((g, i) => fill(ctx, g.color, x + i * 7, y - 3, 5, 5));
+        paintText(ctx, (st.headerTitle || "").trim() || "CHROMATIC", x + 30, y, t.ink, 11, { weight: 700, sans: true, track: "2.6px" });
+        fill(ctx, t.rule, x, y + 22, w, 1);
+        if (st.showMeta) {
+          const lineCount = rawText.length ? computeTilesLayout(rawText, artBox, id === "pure" ? 110 : 54, st).finalLines.length : 0;
+          paintText(ctx, `${pad(lineCount)}L · ${pad(chars)}C · ${opts.page || ratioId}`, right, y, t.sub, 10, { align: "right", track: "1.6px" });
+        }
       }
-
-      // Header chung
-      GROUPS.forEach((g, i) => fill(ctx, g.color, x + i * 7, y - 3, 5, 5));
-      paintText(ctx, "CHROMATIC", x + 30, y, t.ink, 11, { weight: 700, sans: true, track: "2.6px" });
-      fill(ctx, t.rule, x, y + 22, w, 1);
-
-      const split = id === "bauhaus" && ratio.mode === "wide";
-      const gap = 32;
-      let sideW = 0;
-      if (split) sideW = Math.floor((w - gap) * 0.32);
-      stage.w = split ? w - gap - sideW : w;
-
-      const legendW = split ? sideW : w;
-      const legendH = showLegend ? legendMetrics(legendW, groups).h : 0;
-      const footer = id === "gallery" || id === "blueprint" ? 52 : 0;
-      const barH = id === "bauhaus" && !split ? 60 : 0;
-      const below = split ? 0 : footer + barH + (legendH ? legendH + 26 : 0);
-      stage.h = bottom - below - stage.y;
-      // Đếm dòng theo layout thực tế (sau tự xuống dòng)
-      const lines = rawText.length ? computeArtworkLayout(rawText, stage.w - 120, stage.h - 112, 54).finalLines.length : 0;
-      paintText(ctx, `${pad(lines)}L · ${pad(chars)}C · ${opts.page || ratioId}`, right, y, t.sub, 10, { align: "right", track: "1.6px" });
-
-      if (id === "gallery") {
-        const cx = stage.x + stage.w / 2;
-        const cy = stage.y + stage.h / 2;
+      if (id === "gallery" && !clear) {
+        const cx = stage.x + stage.w / 2, cy = stage.y + stage.h / 2;
         const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, stage.w * 0.6);
-        glow.addColorStop(0, th.custom ? hexToRgba(th.accent, 0.14) : "rgba(37,99,235,0.14)");
-        glow.addColorStop(1, th.custom ? hexToRgba(th.accent, 0) : "rgba(37,99,235,0)");
-        if (!clear) fill(ctx, glow, 0, 0, ratio.w, ratio.h);
-        if (th.custom && !clear) fill(ctx, t.stage, stage.x, stage.y, stage.w, stage.h);
-        ctx.strokeStyle = t.rule;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(stage.x + 0.5, stage.y + 0.5, stage.w - 1, stage.h - 1);
-      } else if (!clear) {
-        fill(ctx, t.stage, stage.x, stage.y, stage.w, stage.h);
+        glow.addColorStop(0, styleHexRgba(th.accent || "#2563eb", 0.14));
+        glow.addColorStop(1, styleHexRgba(th.accent || "#2563eb", 0));
+        fill(ctx, glow, 0, 0, ratio.w, ratio.h);
       }
-      if (id === "editorial") drawCornerMarks(ctx, stage.x, stage.y, stage.w, stage.h, 24, 5, th.custom ? th.stageMark : undefined);
+      if (stageBgOn) {
+        ctx.save(); applyStageShadow(ctx, st.frameShadow, th.accent);
+        styleRoundRect(ctx, stage.x, stage.y, stage.w, stage.h, stageRadius); ctx.fillStyle = t.stage || "#121720"; ctx.fill(); ctx.restore();
+      } else if (st.frameShadow !== "none" && !clear && st.frameStyle !== "none") {
+        ctx.save(); applyStageShadow(ctx, st.frameShadow, th.accent);
+        styleRoundRect(ctx, stage.x, stage.y, stage.w, stage.h, stageRadius); ctx.fillStyle = "rgba(0,0,0,0.01)"; ctx.fill(); ctx.restore();
+      }
 
-      const art = skipArt ? null : drawArt(ctx, rawText, { x: stage.x + 60, y: stage.y + 56, w: stage.w - 120, h: stage.h - 112 }, 54, th.barOutline);
+      const patCol = stageBgOn && !styleIsLight(t.stage || "#121720") ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)";
+      drawStageBgPattern(ctx, stage, st.stagePattern, stageRadius, patCol);
+      if (id === "gallery" && st.frameStyle === "auto") {
+        ctx.save(); ctx.strokeStyle = t.rule; ctx.lineWidth = 1;
+        styleRoundRect(ctx, stage.x + 0.5, stage.y + 0.5, stage.w - 1, stage.h - 1, stageRadius); ctx.stroke(); ctx.restore();
+      }
+      if (!clear) drawStageFrame(ctx, stage, st, th, !styleIsLight(t.bg), (st.headerTitle || "").trim() || "chromatic.exe");
 
-      if (id === "blueprint" && art) {
-        const step = Math.max(1, Math.ceil(22 / art.barW));
+      const cMode = st.cornerMarks === "auto" ? (id === "editorial" ? "cross" : "off") : st.cornerMarks;
+      drawCustomCornerMarks(ctx, { x: stage.x, y: stage.y + topInset, w: stage.w, h: stage.h - topInset - bottomLip }, cMode, th.custom ? th.stageMark : "rgba(148,163,184,0.38)", 22);
+
+      const maxBarBase = id === "pure" ? 110 : 54;
+      const art = skipArt ? null : drawArt(ctx, rawText, artBox, maxBarBase, th.barOutline, st, th);
+
+      if ((st.showRuler || id === "blueprint") && art) {
+        const step = Math.max(1, Math.ceil(24 / Math.max(1, art.barW)));
+        const rCol = clear ? t.sub : (stageBgOn ? (th.custom ? th.stageMuted : "#8ba3d4") : t.sub);
+        const rY = stage.y + topInset;
         for (let i = 0; i < art.cols; i += step) {
           const cx = art.x + (i + 0.5) * art.barW;
-          fill(ctx, clear ? t.sub : th.custom ? th.stageMuted : "#8ba3d4", cx, stage.y, 1, 7);
-          paintText(ctx, pad(i + 1), cx, stage.y + 18, clear ? t.sub : th.custom ? th.stageMuted : "#8ba3d4", 9, { align: "center" });
+          fill(ctx, rCol, cx, rY, 1, 7); paintText(ctx, pad(i + 1), cx, rY + 18, rCol, 9, { align: "center" });
         }
+      }
+
+      const resolvedTagPos = st.tagPos === "auto" ? ((id === "editorial" || id === "bauhaus") ? "stage-br" : "footer") : st.tagPos;
+      if (resolvedTagPos !== "footer") drawPositionedTag(ctx, resolvedTagPos, stage, t, th.accent);
+
+      if (note) {
+        const noteY = stage.y + stage.h - (bottomLip ? bottomLip + 14 : 26);
+        if (resolvedTagPos === "stage-bl") paintText(ctx, note, stage.x + stage.w - 28, noteY, stageInk, 13, { align: "right" });
+        else if (id === "editorial" || id === "bauhaus" || id === "pure") paintText(ctx, note, stage.x + 28, noteY, stageInk, 13);
       }
 
       let cursor = stage.y + stage.h;
-      if (id === "editorial" || id === "bauhaus") {
-        drawByTag(ctx, stage.x + stage.w - 30, cursor - 26, clear ? t.ink : th.custom ? th.stageInk : "#f8fafc", clear ? t.sub : th.custom ? th.stageMuted : undefined, th.accent);
-        if (note) paintText(ctx, note, stage.x + 30, cursor - 26, clear ? t.ink : th.custom ? th.stageInk : "#f8fafc", 13);
-      } else {
-        const fy = cursor + 30;
-        if (id === "gallery") {
-          paintText(ctx, note || `EXHIBITION · CHROMATIC TEXT № ${pad(chars)}`, x, fy, t.sub, 11, { track: "1.6px" });
-        } else {
+      if (footerSlot) {
+        const fy = cursor + 26;
+        if (id === "gallery") paintText(ctx, note || `EXHIBITION · CHROMATIC TEXT № ${pad(chars)}`, x, fy, t.sub, 11, { track: "1.6px" });
+        else if (id === "blueprint") {
           const n = countGroups(rawText);
           paintText(ctx, `LTR ${pad(n[0])} · NUM ${pad(n[1])} · SYM ${pad(n[2])}`, x, fy, t.ink, 13, { weight: 700 });
-          fill(ctx, t.ink, x, cursor + 10, w, 1);
-          if (note) paintText(ctx, note, x, fy + 19, t.sub, 11);
+          fill(ctx, t.ink, x, cursor + 8, w, 1);
+          if (note) paintText(ctx, note, x, fy + 18, t.sub, 11);
+        } else if (opts.page && id === "pure") paintText(ctx, opts.page, x, fy, t.ink, 14, { weight: 700 });
+        if (resolvedTagPos === "footer") {
+          const tag = (typeof customTagName !== "undefined" ? customTagName : "@diean.nam").trim();
+          if (tag) {
+            const tw = paintText(ctx, tag, right, fy, t.ink, 16, { weight: 700, align: "right" });
+            const by = paintText(ctx, "BY", right - tw - 6, fy, muted || "#8391a7", 10, { weight: 600, sans: true, align: "right" });
+            fill(ctx, th.accent, right - tw - by - 17, fy - 7, 3, 14);
+          }
         }
-        drawByTag(ctx, right, fy, t.ink, muted, th.accent);
-        cursor += footer;
+        cursor += footerSlot;
       }
 
       if (split) {
         const sx = right - sideW;
         paintText(ctx, "INDEX", sx, stage.y + 26, t.ink, 40, { weight: 800, sans: true });
         drawRatioBar(ctx, sx, stage.y + 70, sideW, rawText, t);
-        if (showLegend) drawLegend(ctx, sx, bottom - legendH, sideW, t, groups);
+        if (showLegend) drawLegend(ctx, sx, bottom - legendH, sideW, t, groups, lMetrics);
       } else {
-        if (barH) drawRatioBar(ctx, x, cursor + 18, w, rawText, t);
-        if (showLegend) drawLegend(ctx, x, bottom - legendH, w, t, groups);
+        if (ratioSlot) { drawRatioBar(ctx, x, cursor + 14, w, rawText, t); cursor += ratioSlot; }
+        if (showLegend) { const ly = legendOnTop ? y + topBarH : bottom - legendH; drawLegend(ctx, x, ly, w, t, groups, lMetrics); }
       }
       ctx.restore();
-      return { stageW: stage.w, stageH: stage.h, stage, theme: th };
+      return { stageW: stage.w, stageH: stage.h, stage, artBox, theme: th };
     }
+
 
     const exportModal = document.getElementById("exportModal");
     const exportPreview = document.getElementById("exportPreviewCanvas");
@@ -1739,7 +3110,6 @@
       const ctx = canvas.getContext("2d");
       ctx.scale(k, k);
       const transparent = exportTransparent.checked;
-      // Caro chỉ vẽ trên preview/thumbnail; file xuất giữ alpha
       if (transparent && maxSide) {
         for (let y = 0; y < ratio.h; y += 40) for (let x = 0; x < ratio.w; x += 40) fill(ctx, (x + y) % 80 ? "rgba(128,128,128,0.22)" : "rgba(128,128,128,0.08)", x, y, 40, 40);
       }
@@ -1748,7 +3118,7 @@
 
     function refreshExport() {
       exportRatio.value = exportOrient.value = getCurrentRatio().id;
-      const key = `${textInput.value}|${exportOrient.value}|${exportLegend.value}|${exportTransparent.checked}|${exportNote.value}|${JSON.stringify(CUSTOM_THEME.image)}`;
+      const key = `${textInput.value}|${exportOrient.value}|${exportLegend.value}|${exportTransparent.checked}|${exportNote.value}|${customTagName}|${JSON.stringify(CUSTOM_THEME.image)}|${JSON.stringify(CUSTOM_STYLE.image)}|${activeLetterColor}`;
       if (key !== thumbKey) {
         thumbKey = key;
         Object.keys(IMAGE_TEMPLATES).forEach((id) => delete thumbCache[id]);
@@ -1791,9 +3161,8 @@
     const slideLines = document.getElementById("slideLines"), btnCarousel = document.getElementById("btnCarousel");
     const btnSlidePrev = document.getElementById("btnSlidePrev"), btnSlideNext = document.getElementById("btnSlideNext");
     const slideLabel = document.getElementById("slideLabel");
-    let slides = [], slideAt = 0, carouselBusy = false; // slideAt 0 = toàn bộ văn bản
+    let slides = [], slideAt = 0, carouselBusy = false;
 
-    // Bẻ dòng quá dài theo từ để thanh màu không bị nén
     function wrapSlideLine(line, max = 28) {
       const out = [];
       let cur = "";
@@ -1813,7 +3182,6 @@
       const out = [];
       rawText.normalize("NFC").replace(/\r/g, "").split(/\n[ \t]*\n/).forEach((para) => {
         const lines = para.split("\n").filter((l) => l.trim()).flatMap((l) => wrapSlideLine(l));
-        // Chia đều, tránh slide cuối chỉ còn 1 dòng
         for (let parts = Math.ceil(lines.length / maxLinesPerSlide); parts > 0; parts--) {
           out.push(lines.splice(0, Math.ceil(lines.length / parts)).join("\n"));
         }
@@ -1891,7 +3259,7 @@
       setTimeout(() => { status.textContent = ""; }, 3000);
     }
 
-    Array.from(exportOrient.options).forEach((o) => exportRatio.add(new Option(o.text, o.value)));
+    Array.from(exportOrient.options).forEach((o) => exportRatio.add(new Option(o.text, o.value))); exportRatio.value = DEFAULT_RATIO;
     Object.entries(IMAGE_TEMPLATES).forEach(([id, t]) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -1901,14 +3269,32 @@
       btn.addEventListener("click", () => { activeTemplate = id; refreshExport(); });
       templateStrip.appendChild(btn);
     });
-    exportRatio.addEventListener("change", () => { exportOrient.value = exportRatio.value; refreshExport(); });
+    exportRatio.addEventListener("change", () => { exportOrient.value = videoRatio.value = exportRatio.value; refreshExport(); });
     exportOrient.addEventListener("change", () => { exportRatio.value = videoRatio.value = exportOrient.value; });
     exportLegend.addEventListener("change", () => { videoLegend.value = exportLegend.value; refreshExport(); });
     exportTransparent.addEventListener("change", refreshExport);
     exportNote.addEventListener("input", refreshExport);
+    const customTagInput = document.getElementById("customTagInput");
+    const videoTagInput = document.getElementById("videoTagInput");
+    const syncCustomTag = (val) => {
+      customTagName = val;
+      if (customTagInput && customTagInput.value !== val) customTagInput.value = val;
+      if (videoTagInput && videoTagInput.value !== val) videoTagInput.value = val;
+      if (!sharedSession) { try { localStorage.setItem(TAG_STORAGE_KEY, val); } catch (e) {} }
+      if (exportModal.classList.contains("open")) refreshExport();
+      if (videoModal.classList.contains("open")) rebuildVideoScene();
+    };
+    if (customTagInput) {
+      customTagInput.value = customTagName;
+      customTagInput.addEventListener("input", (e) => syncCustomTag(e.target.value));
+    }
+    if (videoTagInput) {
+      videoTagInput.value = customTagName;
+      videoTagInput.addEventListener("input", (e) => syncCustomTag(e.target.value));
+    }
     document.getElementById("btnExportCopy").addEventListener("click", copyImage);
     document.getElementById("btnExportDownload").addEventListener("click", downloadImage);
-    ["btnExportX", "btnExportClose"].forEach((id) => document.getElementById(id).addEventListener("click", closeExportModal));
+    ["btnExportX"].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener("click", closeExportModal); });
     exportModal.addEventListener("click", (e) => { if (e.target === exportModal) closeExportModal(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && exportModal.classList.contains("open")) closeExportModal(); });
 
@@ -1916,7 +3302,7 @@
     const btnUndo = document.getElementById("btnUndo");
     let draftLock = false, draftTimer = 0, undoTimer = 0, undoText = "";
     function writeDraft() {
-      if (draftLock) return; // đang xem link của người khác: giữ nguyên nháp
+      if (draftLock) return;
       try { localStorage.setItem(DRAFT_KEY, textInput.value); } catch (e) { /* bỏ qua */ }
     }
     function saveDraft() {
@@ -2096,12 +3482,10 @@
       const scale = AUDIO_SCALES[scaleId] || AUDIO_SCALES.fmaj9;
       const group = GROUPS.findIndex((g) => g.items.includes(cell.key));
       const size = Math.ceil(scale.length / 2);
-      // GROUPS: 0 = chữ (trung), 1 = số (trầm), 2 = ký hiệu (cao)
       const start = group === 1 ? 0 : group === 2 ? scale.length - size : Math.floor((scale.length - size) / 2);
       return scale[start + ((cell.idx || 0) % size)] * audioPitch(pitchSemis);
     }
 
-    // n = noise qua bộ lọc, t = oscillator sine/triangle; d = trễ, to = trượt tần số
     function audioKit(bus, when, opts, pitched) {
       const { pan = 0, gain = 1, isEncode = false } = opts;
       const level = 3 * gain * (isEncode ? 0.8 : 1), bright = isEncode ? 0.8 : 1;
@@ -2201,7 +3585,6 @@
       return { decode, encode, lock };
     }
 
-    // Trả về false nếu tắt tiếng, id không phát được hoặc không có Web Audio
     function playSoundNow(id, opts = {}) {
       const entry = SOUND_LIBRARY[id] || LOCK_SOUNDS[id];
       if (!AUDIO_STATE.enabled || !entry || !entry.play || !AudioBus.init()) return false;
@@ -2217,6 +3600,7 @@
     // ===== /AUDIO CORE =====
     const videoModal = $("videoModal"), videoCanvas = $("videoPreviewCanvas"), videoRatio = $("videoRatio");
     const videoSpeed = $("videoSpeed"), videoSync = $("videoSync"), videoEffect = $("videoEffect"), btnVideoRec = $("btnVideoRec");
+    const videoOrder = $("videoOrder");
     const videoFlow = $("videoFlow"), videoHold = $("videoHold"), videoFps = $("videoFps"), videoScale = $("videoScale");
     const SPEEDS = { fast: 0.7, normal: 1, slow: 1.4 };
     const MIMES = ["video/mp4;codecs=avc1.64002a,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
@@ -2224,7 +3608,6 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const ease = (p) => p * p * (3 - 2 * p);
 
-    // Hiệu ứng: dy = độ nhấc (âm là nổi lên); draw(ctx, ô, mặt cũ, mặt mới, p, y)
     const hop = (amp) => (p, h) => (p > 0 && p < 1 ? -Math.sin(Math.PI * p) * h * amp : 0);
     const VIDEO_EFFECTS = {
       splitFlap: {
@@ -2383,7 +3766,6 @@
       }
     };
 
-    // rank nhỏ = chạy trước; linear = giờ chạy tỉ lệ theo rank (thay vì theo thứ tự)
     const VIDEO_TEMPLATES = {
       "editorial-flip": {
         label: "Editorial Split-Flap",
@@ -2467,7 +3849,7 @@
         }
       }
     };
-    // Rèm chớp chỉ dùng cho lượt đóng của Optical Scan, không nằm trong danh sách ghi đè.
+
     const SHUTTER = {
       dy: (p, h) => (p > 0.75 ? Math.sin((p - 0.75) / 0.25 * Math.PI) * h * 0.03 : 0),
       draw(ctx, c, from, to, p, y) {
@@ -2492,6 +3874,8 @@
       } else if (t < T.plain) {
         const q = t - T.decode;
         x = q < D ? a + (b - a) * q / D : b + (right - b) * clamp((q - D) / T.flip, 0, 1);
+        // giải mã theo dòng: tia quét bám theo chữ đang được giải
+        if (videoOrder.value === "line" && q < D) x = cells[Math.min(cells.length - 1, Math.floor(q / T.stagger))].x + w / 2;
         if (q > D) alpha = 1 - clamp((q - D) / T.flip, 0, 1);
       } else if (t >= T.encode && t < T.lock) {
         const q = t - T.encode;
@@ -2533,9 +3917,10 @@
       const stagger = clamp(2.2 / n, 0.025, 0.11) * k;
       const flip = 0.46 * k;
       const run = (n - 1) * stagger + flip;
-      const hold = { short: 1, long: 3.8 }[videoHold.value] || clamp(1.6 + n * 0.02, 1.6, 2.6);
+      const hold = videoHold.value === "custom"
+        ? clamp(Number($("videoHoldSec").value) || 8, 1, 60)
+        : { short: 1, long: 3.8, 6: 6, 10: 10 }[videoHold.value] || clamp(1.6 + n * 0.02, 1.6, 2.6);
       const flow = videoFlow.value;
-      // encode: lượt giải mã kết thúc trước t = 0; reveal: lượt khóa nằm sau total
       const decode = flow === "encode" ? -run : tpl.cipher;
       const plain = decode + run;
       const encode = flow === "reveal" ? plain + hold + 1 : plain + hold;
@@ -2558,59 +3943,59 @@
       const ratio = getCurrentRatio();
       videoRatio.value = exportOrient.value = ratio.id;
       const text = textInput.value.normalize("NFC");
-      videoCanvas.width = ratio.w;
-      videoCanvas.height = ratio.h;
+      videoCanvas.width = ratio.w; videoCanvas.height = ratio.h;
 
       const coords = {};
-      let stage, th;
+      let stage, artBox, th;
       const base = sprite(ratio.w, ratio.h, (ctx) => {
         legendSink = coords;
-        ({ stage, theme: th } = renderImageTemplate(ctx, tpl.image, ratio.id, text, videoLegend.value, true, tpl.theme, "video"));
+        ({ stage, artBox, theme: th } = renderImageTemplate(ctx, tpl.image, ratio.id, text, videoLegend.value, true, tpl.theme, "video"));
         if (tpl.base) tpl.base(ctx, stage, th);
         legendSink = null;
       });
 
-      const r = { x: stage.x + 60, y: stage.y + 56, w: stage.w - 120, h: stage.h - 112 };
-      const L = computeArtworkLayout(text, r.w, r.h, 54);
-      const k = Math.min(1, r.w / Math.max(1, L.maxRowPx), r.h / Math.max(1, L.contentH));
-      const w = Math.max(2, Math.floor(L.barW * k)), h = Math.max(4, Math.floor(L.barH * k));
-      const x0 = r.x + (r.w - L.maxRowPx * k) / 2, y0 = r.y + (r.h - L.contentH * k) / 2;
+      const st = getStyle("video");
+      const r = artBox || { x: stage.x + 60, y: stage.y + 56, w: stage.w - 120, h: stage.h - 112 };
+      const L = computeTilesLayout(text, r, tpl.image === "pure" ? 110 : 54, st);
+      const w = Math.max(2, Math.floor(L.barW * L.k)), h = Math.max(4, Math.floor(L.barH * L.k));
       const patterns = {}, texts = {}, cells = [];
 
       L.finalLines.forEach((arr, row) => {
-        let lx = 0;
+        let rx = rowStartX(L, arr);
+        const y = Math.round(L.y0 + row * (L.barH + L.gapY) * L.k);
         arr.forEach((ch) => {
           if (ch !== " ") {
             const key = normalizeChar(ch);
-            patterns[key] = patterns[key] || sprite(w, h, (g) => {
-              drawPatternOnCanvas(g, 0, 0, w, h, key);
-              barEdge(g, th.barOutline, 0, 0, w, h);
-            });
+            patterns[key] = patterns[key] || sprite(w, h, (g) => { drawPatternTile(g, 0, 0, w, h, key, st, th, false); });
             texts[ch] = texts[ch] || sprite(w, h, (g) => {
-              fill(g, th.cardBg, 0, 0, w, h);
-              g.strokeStyle = th.cardBorder;
-              g.strokeRect(0.5, 0.5, w - 1, h - 1);
+              const rr = tileCornerRadius(w, h, st.tileRadius);
+              g.save();
+              if (rr > 0.25) { styleRoundRect(g, 0, 0, w, h, rr); g.clip(); }
+              fill(g, th.cardBg, 0, 0, w, h); g.strokeStyle = th.cardBorder;
+              // Đã bỏ viền từng ô chữ để cụm chữ liền màu
               paintText(g, ch, w / 2, h / 2, th.cardText, Math.min(w * 0.82, h * 0.44), { weight: 700, sans: true, align: "center" });
+              g.restore();
             });
-            const x = Math.round(x0 + lx * k);
-            cells.push({ ch, key, x, y: Math.round(y0 + row * (L.barH + L.gapY) * k), w, h, side: x + w / 2 - (r.x + r.w / 2), vert: y0 + (row * (L.barH + L.gapY)) * k + h / 2 - (r.y + r.h / 2), base: getGlyph(key).base, acc: getGlyph(key).acc, idx: cells.length });
+            const x = Math.round(rx);
+            cells.push({ ch, key, x, y, w, h, side: x + w / 2 - (r.x + r.w / 2), vert: y + h / 2 - (r.y + r.h / 2), base: getGlyph(key).base, acc: getGlyph(key).acc, idx: cells.length });
           }
-          lx += ch === " " ? L.spaceW : L.barW;
+          rx += ((ch === " " ? L.spaceW : L.barW) + L.gapX) * L.k;
         });
       });
 
       const T = videoTimeline(Math.max(1, cells.length), videoSpeed.value, tpl);
       ["decode", "encode"].forEach((phase) => {
-        const { rank, linear } = tpl[phase];
+        const { linear } = tpl[phase];
+        // cells được tạo theo đúng thứ tự đọc: hết dòng trên mới tới dòng dưới, trái sang phải
+        const rank = phase === "decode" && videoOrder.value === "line" ? (c) => c.idx : tpl[phase].rank;
         const ranks = cells.map(rank);
         const min = Math.min(...ranks), span = Math.max(...ranks) - min || 1;
         [...cells].sort((a, b) => rank(a) - rank(b)).forEach((c, i) => {
           c[phase] = T[phase] + (linear ? (rank(c) - min) / span * (cells.length - 1) : i) * T.stagger;
         });
       });
-      V.scene = { theme: th, tpl, ratio, base, stage, cells, patterns, texts, coords, T, safe: computeSafeBounds(ratio) };
-      V.offset = 0;
-      playVideo();
+      V.scene = { theme: th, tpl, ratio, base, stage, cells, patterns, texts, coords, T, safe: computeSafeBounds(ratio), style: st };
+      V.offset = 0; playVideo();
     }
 
     function drawGlint(ctx, s, q) {
@@ -2680,7 +4065,7 @@
           ctx.globalAlpha = Math.sin(Math.PI * p);
           ctx.strokeStyle = GROUPS[i].color;
           ctx.lineWidth = 2.5;
-          if (at) ctx.strokeRect(at.x - 3, at.y - 3, 16, 28);
+          if (at) ctx.strokeRect(at.x - 3, at.y - 3, (at.w || 12) + 6, (at.h || 24) + 6);
           fill(ctx, GROUPS[i].color, s.safe.x + i * 7 - 2, s.safe.y - 5, 9, 9);
           ctx.restore();
         });
@@ -2700,7 +4085,6 @@
         const time = c[phase] + T.flip, id = choice[phase];
         if (id !== "none" && inRange(time)) cues.push({ time, id, freq: pickNoteFreq(AUDIO_STATE.scale, c, AUDIO_STATE.pitch), pan: clamp(c.side / (stage.w / 2), -1, 1) * 0.5, gain: density, isEncode: phase === "encode" });
       }));
-      // Kịch bản "Màu → Chữ" không có lượt khóa: chốt khi giải mã xong
       const lockAt = T.lock <= T.total ? T.lock : T.plain;
       const lock = choice.lock !== "none" && inRange(lockAt) ? { time: lockAt, id: choice.lock, pan: 0, gain: 1, isEncode: false } : null;
       let last = -1;
@@ -2718,7 +4102,6 @@
       if (entry && entry.play) entry.play(bus, at, cue);
     }
 
-    // Con trỏ cue cho review: mỗi cue chỉ bắn 1 lần mỗi vòng
     function seekCues(t) {
       V.scene.cues = V.scene.cues || buildAudioCues(V.scene);
       V.cuePtr = V.scene.cues.findIndex((c) => c.time >= t);
@@ -2755,7 +4138,6 @@
       if (V.rec) {
         fps = Number(videoFps.value);
         const done = clamp(t / total, 0, 1);
-        // Nhịp đều: thời gian nội dung luôn là bội số của 1/fps
         index = Math.max(0, Math.floor(t * fps + 0.001));
         drawVideoFrame(Math.min(index / fps, total));
         if (V.requestFrame) V.requestFrame();
@@ -2805,7 +4187,6 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
 
-    // Dựng tiếng ngoại tuyến bằng đúng chuỗi Web Audio của AudioBus
     async function renderOfflineAudio(seconds, sampleRate) {
       const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       const ctx = new Offline(2, Math.ceil(seconds * sampleRate), sampleRate);
@@ -2822,11 +4203,10 @@
       return null;
     }
 
-    // MP4 H.264 CFR. Trả false nếu không làm được (để fallback sang MediaRecorder)
     async function encodeMp4() {
       if (!window.Mp4Muxer || typeof VideoEncoder === "undefined") return false;
       stopVideo();
-      const job = V.rec = { state: "inactive" }; // bị stopVideo() xóa = đã hủy
+      const job = V.rec = { state: "inactive" };
       const cancelled = () => V.rec !== job;
       let video = null, audio = null, failure = null;
       try {
@@ -2851,7 +4231,7 @@
           target: new Mp4Muxer.ArrayBufferTarget(),
           video: { codec: "avc", width, height, frameRate: fps },
           ...(withAudio && { audio: { codec: "aac", sampleRate, numberOfChannels: 2 } }),
-          fastStart: "in-memory" // moov + tổng thời lượng nằm đầu file
+          fastStart: "in-memory"
         });
         const onError = (e) => { failure = e; };
         video = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: onError });
@@ -2924,7 +4304,6 @@
       $("videoProgressFill").style.width = "0%";
     }
 
-    // Dừng mọi thứ; bản ghi dở bị bỏ, không tải file.
     function stopVideo() {
       pauseVideo();
       releaseRecordAudio();
@@ -2938,7 +4317,6 @@
       }
       if (V.stream) V.stream.getTracks().forEach((tr) => tr.stop());
       V.stream = null;
-      // Trả preview về độ phân giải gốc sau khi ghi
       if (V.scene && videoCanvas.width !== V.scene.ratio.w) {
         videoCanvas.width = V.scene.ratio.w;
         videoCanvas.height = V.scene.ratio.h;
@@ -2970,12 +4348,10 @@
         videoCanvas.width = 2 * Math.round(w * k / 2);
         videoCanvas.height = 2 * Math.round(h * k / 2);
         drawVideoFrame(0);
-        // captureStream(0) + requestFrame(): mỗi nhịp đẩy đúng 1 khung
         V.stream = videoCanvas.captureStream(0);
         const manual = V.stream.getVideoTracks()[0], canvasStream = V.stream;
         V.requestFrame = manual.requestFrame ? () => manual.requestFrame() : canvasStream.requestFrame ? () => canvasStream.requestFrame() : null;
         if (!V.requestFrame) V.stream = videoCanvas.captureStream(Number(videoFps.value));
-        // Thử ghi kèm tiếng; MIME nào ném lỗi thì thử tiếp, cuối cùng chỉ ghi hình
         const tries = [];
         if (AUDIO_STATE.enabled && AudioBus.init()) {
           try {
@@ -2993,20 +4369,20 @@
         for (const [stream, type] of tries) {
           try {
             V.rec = new MediaRecorder(stream, { videoBitsPerSecond: 6000000, videoKeyFrameIntervalDuration: 1000, ...(type && { mimeType: type }) });
-          V.rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-          V.rec.onerror = () => { stopVideo(); $("videoNote").textContent = "Ghi lỗi, thử lại."; };
-          V.rec.onstop = () => {
-            const type = V.rec.mimeType || mime || "video/webm";
-            stopVideo();
-            if (chunks.length) {
-              const a = document.createElement("a");
-              a.href = URL.createObjectURL(new Blob(chunks, { type }));
-              a.download = `${name}.${type.includes("mp4") ? "mp4" : "webm"}`;
-              a.click();
-              setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-            }
-            playVideo();
-          };
+            V.rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+            V.rec.onerror = () => { stopVideo(); $("videoNote").textContent = "Ghi lỗi, thử lại."; };
+            V.rec.onstop = () => {
+              const type = V.rec.mimeType || mime || "video/webm";
+              stopVideo();
+              if (chunks.length) {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(new Blob(chunks, { type }));
+                a.download = `${name}.${type.includes("mp4") ? "mp4" : "webm"}`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+              }
+              playVideo();
+            };
             V.rec.start(1000);
             V.stream = stream;
             mime = type;
@@ -3027,7 +4403,6 @@
       }
       setRecordingUI(true);
       V.start = performance.now() + 40;
-      // Lập lịch trước toàn bộ cue theo đồng hồ audio
       if (V.dest) {
         const t0 = AudioBus.ctx.currentTime + 0.04;
         buildAudioCues(V.scene).forEach((c) => playCue(c, t0 + c.time));
@@ -3036,6 +4411,7 @@
     }
 
     function renderVideoCards() {
+      $("videoHoldSecRow").hidden = videoHold.value !== "custom";
       const n = Array.from(textInput.value.normalize("NFC")).filter((c) => !/\s/.test(c)).length;
       const secs = (tpl) => videoTimeline(Math.max(1, n), videoSpeed.value, tpl).total.toFixed(1);
       $("videoTemplates").replaceChildren(...Object.entries(VIDEO_TEMPLATES).map(([id, tpl]) => {
@@ -3075,11 +4451,13 @@
       $("btnVideo").focus();
     }
 
-    Array.from(exportOrient.options).forEach((o) => videoRatio.add(new Option(o.text, o.value)));
-    videoRatio.addEventListener("change", () => { exportOrient.value = videoRatio.value; refreshVideo(); });
+    Array.from(exportOrient.options).forEach((o) => videoRatio.add(new Option(o.text, o.value))); videoRatio.value = DEFAULT_RATIO;
+    videoRatio.addEventListener("change", () => { exportOrient.value = exportRatio.value = videoRatio.value; refreshVideo(); });
     videoSpeed.addEventListener("change", refreshVideo);
     videoFlow.addEventListener("change", refreshVideo);
     videoHold.addEventListener("change", refreshVideo);
+    videoOrder.addEventListener("change", refreshVideo);
+    $("videoHoldSec").addEventListener("change", refreshVideo);
     videoFps.addEventListener("change", () => { btnVideoRec.textContent = `Xuất Video (${videoFps.value}fps)`; });
     videoLegend.addEventListener("change", () => { exportLegend.value = videoLegend.value; refreshVideo(); });
     videoSync.addEventListener("change", () => V.scene && drawVideoFrame(V.offset));
@@ -3089,7 +4467,7 @@
     videoEffect.addEventListener("change", () => { stopVideo(); V.offset = 0; playVideo(); });
     $("btnVideoPlay").addEventListener("click", () => { if (AUDIO_STATE.enabled) AudioBus.unlock(); if (V.playing) pauseVideo(); else playVideo(); });
     $("btnVideoRestart").addEventListener("click", () => { if (AUDIO_STATE.enabled) AudioBus.unlock(); stopAllAudio(); V.offset = 0; playVideo(); });
-    // ---- Bảng âm thanh ----
+
     const fillSfx = (select, head) => {
       head.forEach(([value, label]) => select.add(new Option(label, value)));
       const groups = {};
@@ -3107,7 +4485,6 @@
     Object.entries(LOCK_SOUNDS).forEach(([id, sfx]) => $("videoLockSfx").add(new Option(sfx.label, id)));
     [["fmaj9", "Fmaj9"], ["pentatonic", "Pentatonic"], ["lofi-min9", "Lo-fi Min9"], ["mono", "Đơn âm"]].forEach(([v, l]) => $("videoToneScale").add(new Option(l, v)));
 
-    // [id, khóa trong AUDIO_STATE, hệ số hiển thị, đơn vị]
     const audioFields = [["videoDecodeSfx", "decode"], ["videoEncodeSfx", "encode"], ["videoLockSfx", "lock"], ["videoToneScale", "scale"],
       ["videoVolume", "volume", 100, "%"], ["videoPitch", "pitch", 1, ""], ["videoWarmth", "warmth", 100, "%"], ["videoReverb", "reverb", 100, "%"]];
     const showAudioValue = (id, unit) => { $(`${id}Out`).textContent = `${id === "videoPitch" && $(id).value > 0 ? "+" : ""}${$(id).value}${unit}`; };
@@ -3143,16 +4520,30 @@
     }));
     btnVideoRec.addEventListener("click", exportVideo);
     $("btnVideoCancel").addEventListener("click", cancelVideoRecording);
-    ["btnVideoClose", "btnVideoDone"].forEach((id) => $(id).addEventListener("click", closeVideoModal));
+    ["btnVideoClose"].forEach((id) => { const el = $(id); if (el) el.addEventListener("click", closeVideoModal); });
     videoModal.addEventListener("click", (e) => { if (e.target === videoModal && !V.rec) closeVideoModal(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && videoModal.classList.contains("open")) closeVideoModal(); });
 
     let thumbTimer = 0;
+    templateStrip.after(buildStylePanel("image", () => {
+      if (!exportModal.classList.contains("open")) return;
+      paintPreview();
+      clearTimeout(thumbTimer);
+      thumbTimer = setTimeout(refreshExport, 140);
+    }));
     templateStrip.after(buildThemePanel("image", () => {
       if (!exportModal.classList.contains("open")) return;
       paintPreview();
       clearTimeout(thumbTimer);
       thumbTimer = setTimeout(refreshExport, 140);
+    }));
+    $("videoActions").before(buildStylePanel("video", () => {
+      if (!videoModal.classList.contains("open")) return;
+      const at = V.offset, playing = V.playing;
+      rebuildVideoScene();
+      pauseVideo();
+      V.offset = at;
+      if (playing) playVideo(); else drawVideoFrame(at);
     }));
     $("videoActions").before(buildThemePanel("video", () => {
       if (!videoModal.classList.contains("open")) return;
@@ -3170,7 +4561,12 @@
     const btnPeek = document.getElementById("btnPeek"), btnReveal = document.getElementById("btnReveal");
     let peeking = false, peekHover = null, peekStart = null;
 
-    function flipBar(bar, on) {
+    function plainInk() {
+      const [r = 255, g = 255, b = 255, a = 1] = (getComputedStyle(canvasOutput).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+      return !a || r * 0.299 + g * 0.587 + b * 0.114 > 140 ? "#0f172a" : "#ffffff";
+    }
+
+    function flipBar(bar, on, quiet) {
       if (bar.classList.contains("peek") === on) return;
       const glyph = getGlyph(bar.dataset.key);
       const w = bar.offsetWidth;
@@ -3179,7 +4575,8 @@
       bar.style.color = isLightColor(glyph.base) ? "#0f172a" : "#ffffff";
       bar.style.fontSize = `${Math.max(11, Math.round(w * 0.9))}px`;
       bar.textContent = on ? bar.dataset.ch : "";
-      if (bar.animate) bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 180);
+      if (on && quiet) { bar.style.background = "transparent"; bar.style.color = plainInk(); }
+      if (!quiet && bar.animate) bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 180);
     }
 
     function hoverBar(bar) {
@@ -3193,7 +4590,6 @@
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const bar = el && el.closest(".glyph-bar");
       if (bar && canvasOutput.contains(bar)) return bar;
-      // Ô đang lật (scaleX nhỏ) vẫn tính là nằm dưới ngón tay
       return peekHover && peekHover.getAnimations && peekHover.getAnimations().length ? peekHover : null;
     };
 
@@ -3223,7 +4619,6 @@
       if (!peeking || !peekStart) return;
       const bar = peekStart.bar;
       if (bar && !peekStart.moved) {
-        // Chạm: khóa / mở khóa từng ô
         if (bar.dataset.lock) { delete bar.dataset.lock; flipBar(bar, false); }
         else { bar.dataset.lock = "1"; flipBar(bar, true); }
       }
@@ -3244,9 +4639,9 @@
 
     function decodeSharePayload(hashStr) {
       try {
-        const m = /(?:^#?|&)c=([A-Za-z0-9_-]+)(?:&|$)/.exec(String(hashStr));
+        const m = /(?:^#?|&)c=([A-Za-z0-9_-]+)=*(?:&|$)/.exec(String(hashStr));
         if (!m || m[1].length > SHARE_MAX * 16) return null;
-        const bin = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
+        const bin = atob(padB64(m[1]));
         const text = new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
         return Array.from(text.normalize("NFC")).slice(0, SHARE_MAX).join("") || null;
       } catch (e) {
@@ -3255,40 +4650,91 @@
     }
 
     function setSecret(on) {
+      const view = Boolean(sharedSession) && on;
       textInput.hidden = on;
+      textInput.readOnly = view;
+      textInput.style.display = on ? "none" : "";
+      document.body.classList.toggle("cw-view", view);
       btnReveal.hidden = !on;
+      btnReveal.classList.toggle("share-auto-btn", view);
+      btnReveal.textContent = view ? "Gi\u1ea3i m\u00e3" : "Hi\u1ec7n v\u0103n b\u1ea3n g\u1ed1c";
     }
 
-    // Người nhận tự sửa văn bản: hiện textarea, bỏ #c=, lưu nháp lại bình thường
-    function ownText() {
+function ownText() {
       if (!draftLock) return;
       draftLock = false;
       setSecret(false);
-      history.replaceState(null, "", location.pathname + location.search);
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     }
 
     // ---- State chia sẻ #s= ----
-    const TH_KEYS = { p: "presetId", a: "bg", b: "bg2", s: "stageBg", c: "accent", t: "bgStyle", k: "inkMode" };
-    // khóa URL → [id control, thuộc tính, mặc định]
+        const TH_KEYS = { p: "presetId", a: "bg", b: "bg2", s: "stageBg", c: "accent", t: "bgStyle", k: "inkMode" };
     const SHARE_CONTROLS = {
-      r: ["exportOrient", "value", DEFAULT_RATIO], fx: ["videoEffect", "value", ""], sp: ["videoSpeed", "value", "normal"],
-      fl: ["videoFlow", "value", "loop"], hd: ["videoHold", "value", "auto"], lm: ["exportLegendMode", "value", "full"],
+      r: ["exportRatio", "value", DEFAULT_RATIO], fx: ["videoEffect", "value", ""], sp: ["videoSpeed", "value", "normal"],
+      fl: ["videoFlow", "value", "loop"], hd: ["videoHold", "value", "auto"], hs: ["videoHoldSec", "value", "8"], od: ["videoOrder", "value", "line"], lm: ["exportLegendMode", "value", "full"],
       tr: ["exportTransparent", "checked", false], cp: ["exportNote", "value", ""], sy: ["videoSync", "checked", true],
       fps: ["videoFps", "value", "60"], sc: ["videoScale", "value", "1"]
     };
     const DEFAULT_TEMPLATES = { it: activeTemplate, vt: V.template };
+    const DEFAULT_TAG = "@diean.nam";
     const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
-    function encodeShareState({ setup, hide, open }) {
+    function padB64(str) {
+      const b64 = String(str).replace(/-/g, "+").replace(/_/g, "/");
+      return b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    }
+
+    function encodeBase64Url(str) {
+      let bin = "";
+      new TextEncoder().encode(str).forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function styleDiff(obj) {
+      const base = freshStyle();
+      const out = {};
+      Object.keys(base).forEach((k) => {
+        if (obj && has(obj, k) && obj[k] !== base[k]) out[k] = obj[k];
+      });
+      return out;
+    }
+
+    function styleFromShare(src) {
+      const st = freshStyle();
+      if (!src || typeof src !== "object") return st;
+      Object.keys(st).forEach((k) => {
+        if (!has(src, k)) return;
+        const def = st[k];
+        const v = src[k];
+        if (typeof def === "boolean") st[k] = Boolean(v);
+        else if (typeof def === "number") {
+          const n = Number(v);
+          if (Number.isFinite(n)) st[k] = n;
+        } else if (typeof v === "string") {
+          st[k] = v.slice(0, k === "headerTitle" ? 28 : 24);
+        }
+      });
+      return st;
+    }
+
+    function buildShareJson() {
       const st = { v: 1, x: Array.from(textInput.value.normalize("NFC")).slice(0, SHARE_MAX).join("") };
-      if (hide) st.pk = 1;
-      if (open) st.op = open;
+      st.lock = 0;
+      if ($("shareDesign").checked) st.ad = 1;
+      const bar = canvasOutput.querySelector(".glyph-bar"), cs0 = getComputedStyle(canvasOutput);
+      const lw = canvasOutput.clientWidth - parseFloat(cs0.paddingLeft) - parseFloat(cs0.paddingRight);
+      if (bar && lw > 0) st.ly = [Math.round(lw * 100) / 100, bar.offsetWidth, bar.offsetHeight];
+      
       Object.entries(SHARE_CONTROLS).forEach(([key, [id, prop, def]]) => {
-        const value = document.getElementById(id)[prop];
+        const el = document.getElementById(id);
+        if (!el) return;
+        const value = el[prop];
         if (value !== def) st[key] = typeof value === "boolean" ? Number(value) : value;
       });
       if (activeTemplate !== DEFAULT_TEMPLATES.it) st.it = activeTemplate;
       if (V.template !== DEFAULT_TEMPLATES.vt) st.vt = V.template;
+      if (activeLetterColor !== DEFAULT_LETTER_HEX) st.lc = activeLetterColor;
+      if (customTagName !== DEFAULT_TAG) st.tg = customTagName.slice(0, 24);
 
       const base = freshTheme();
       const diff = (theme) => Object.fromEntries(Object.entries(TH_KEYS).filter(([, k]) => theme[k] !== base[k]).map(([short, k]) => [short, theme[k]]));
@@ -3298,25 +4744,29 @@
       if (JSON.stringify(video) !== JSON.stringify(image)) th.v = video;
       if (Object.keys(th).length) st.th = th;
 
-      if (setup) {
-        st.a = 1; // có kèm âm thanh: trường vắng mặt trong au = mặc định
+      {
+        st.a = 1;
         const au = Object.fromEntries(Object.entries(AUDIO_STATE).filter(([k, v]) => has(AUDIO_DEFAULTS, k) && v !== AUDIO_DEFAULTS[k]));
         if (Object.keys(au).length) st.au = au;
+        const cs = {}, si = styleDiff(CUSTOM_STYLE.image), sv = styleDiff(CUSTOM_STYLE.video);
+        if (!CUSTOM_STYLE.sync) cs.n = 1;
+        if (Object.keys(si).length) cs.i = si;
+        if (JSON.stringify(sv) !== JSON.stringify(si)) cs.v = sv;
+        if (Object.keys(cs).length) st.cs = cs;
       }
-      return encodeBase64Url(JSON.stringify(st));
+      return JSON.stringify(st);
     }
 
-    function encodeBase64Url(str) {
-      let bin = "";
-      new TextEncoder().encode(str).forEach((b) => { bin += String.fromCharCode(b); });
-      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    function encodeShareState(opts) {
+      return encodeBase64Url(buildShareJson(opts));
     }
 
     function decodeShareState(hashStr) {
       try {
-        const m = /^#s=([A-Za-z0-9_-]+)$/.exec(String(hashStr));
-        if (!m || m[1].length > SHARE_MAX * 16) return null;
-        const bin = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
+        const clean = String(hashStr).trim();
+        const m = /^#s=([A-Za-z0-9_-]+)=*(?:&|$)/.exec(clean);
+        if (!m || m[1].length > SHARE_MAX * 20) return null;
+        const bin = atob(padB64(m[1]));
         const st = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
         if (!st || st.v !== 1 || typeof st.x !== "string" || !st.x) return null;
         st.x = Array.from(st.x.normalize("NFC")).slice(0, SHARE_MAX).join("");
@@ -3339,28 +4789,56 @@
       return theme;
     }
 
-    const hasOption = (id, value) => Array.from(document.getElementById(id).options).some((o) => o.value === value);
+    const hasOption = (id, value) => {
+      const el = document.getElementById(id);
+      return Boolean(el && el.options && Array.from(el.options).some((o) => o.value === value));
+    };
 
     function applyShareState(st) {
       Object.entries(SHARE_CONTROLS).forEach(([key, [id, prop, def]]) => {
         const el = document.getElementById(id);
+        if (!el) return;
         if (prop === "checked") el.checked = has(st, key) ? Boolean(st[key]) : def;
         else {
           const value = typeof st[key] === "string" ? st[key] : def;
           el.value = el.options && !hasOption(id, value) ? def : value.slice(0, el.maxLength > 0 ? el.maxLength : undefined);
         }
       });
-      exportRatio.value = videoRatio.value = exportOrient.value;
+      exportOrient.value = videoRatio.value = exportRatio.value;
       videoLegend.value = exportLegend.value;
-      btnVideoRec.textContent = `Xuất Video (${videoFps.value}fps)`;
+      btnVideoRec.textContent = `Xu\u1ea5t Video (${videoFps.value}fps)`;
       activeTemplate = has(IMAGE_TEMPLATES, st.it) ? st.it : DEFAULT_TEMPLATES.it;
       V.template = has(VIDEO_TEMPLATES, st.vt) ? st.vt : DEFAULT_TEMPLATES.vt;
+
+      const nextLc = (typeof st.lc === "string" && HEX.test(st.lc)) ? st.lc.toLowerCase() : DEFAULT_LETTER_HEX;
+      applyLetterPalette(nextLc, false);
+      const lcPicker = document.getElementById("letterColorPicker");
+      if (lcPicker) lcPicker.value = activeLetterColor;
+      if (typeof buildKeyDrawer === "function") buildKeyDrawer();
+
+      const nextTag = has(st, "tg") && typeof st.tg === "string" ? st.tg.slice(0, 24) : DEFAULT_TAG;
+      customTagName = nextTag;
+      const cti = document.getElementById("customTagInput");
+      const vti = document.getElementById("videoTagInput");
+      if (cti) cti.value = nextTag;
+      if (vti) vti.value = nextTag;
 
       const th = st.th || {};
       CUSTOM_THEME.sync = !th.n;
       CUSTOM_THEME.image = themeFromShare(th.i);
       CUSTOM_THEME.video = themeFromShare(th.v || th.i);
       themePanels.forEach((panel) => panel.update());
+
+      if (st.cs && typeof st.cs === "object") {
+        CUSTOM_STYLE.sync = !st.cs.n;
+        CUSTOM_STYLE.image = styleFromShare(st.cs.i);
+        CUSTOM_STYLE.video = styleFromShare(st.cs.v || st.cs.i);
+      } else {
+        CUSTOM_STYLE.sync = true;
+        CUSTOM_STYLE.image = freshStyle();
+        CUSTOM_STYLE.video = freshStyle();
+      }
+      stylePanels.forEach((panel) => panel.update());
 
       if (!st.a) return;
       const au = st.au || {};
@@ -3370,6 +4848,7 @@
       $("videoSound").checked = AUDIO_STATE.enabled;
       audioFields.forEach(([id, key, scale, unit]) => {
         const el = $(id);
+        if (!el) return;
         if (!scale && !hasOption(id, AUDIO_STATE[key])) AUDIO_STATE[key] = AUDIO_DEFAULTS[key];
         el.value = scale ? Math.round(AUDIO_STATE[key] * scale) : AUDIO_STATE[key];
         if (scale) { AUDIO_STATE[key] = Number(el.value) / scale; showAudioValue(id, unit); }
@@ -3377,18 +4856,11 @@
       AudioBus.update();
     }
 
-    function loadShared() {
-      const isState = location.hash.startsWith("#s=");
-      const st = isState ? decodeShareState(location.hash) : null;
-      const text = isState ? st && st.x : decodeSharePayload(location.hash);
-      if (!text) {
-        if (isState) readout.textContent = "Link Share hỏng";
-        return false;
-      }
+    function applyLoadedShare(st, text) {
       closeShareModal();
       if (exportModal.classList.contains("open")) closeExportModal();
       if (videoModal.classList.contains("open")) closeVideoModal();
-      writeDraft(); // giữ lại nháp đang gõ dở trước khi nạp link
+      writeDraft();
       draftLock = true;
       clearTimeout(draftTimer);
       hideUndo();
@@ -3405,35 +4877,301 @@
           themePanels.forEach((panel) => panel.update());
         }
       }
-      const hide = st ? Boolean(st.pk) : true;
-      setSecret(hide);
+      const hide = true;
+      sharedSession = true;
+      resetView(st && st.lock);
+      setSecret(true);
       setPeek(false);
       renderOutput();
-      setPeek(hide);
-      if (st && st.op === "export") openExportModal();
-      if (st && st.op === "video" && text.trim()) {
-        openVideoModal();
-        // Autoplay bị chặn: mở khóa âm thanh ở lần chạm đầu tiên
-        document.addEventListener("pointerdown", () => { if (AUDIO_STATE.enabled) AudioBus.unlock(); }, { once: true, capture: true });
+lastShare = st || null;
+      applyShareLayout();
+      setupArt();
+window.dispatchEvent(new CustomEvent("cw:share-loaded", { detail: { hide: hide, text: text } }));
+    }
+
+    let lastShare = null;
+    function applyShareLayout() {
+      const ly = lastShare && lastShare.ly, box = canvasOutput, set = (k, v) => box.style.setProperty(k, v);
+      ["--lw", "--zm", "--bw", "--bh", "--sw"].forEach((k) => box.style.removeProperty(k));
+      if (!Array.isArray(ly) || !ly.every((n) => Number.isFinite(n) && n > 0 && n < 4000)) return;
+      const [lw, bw, bh] = ly, cs = getComputedStyle(box);
+      const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      set("--lw", `${lw}px`); set("--bw", `${bw}px`); set("--bh", `${bh}px`);
+      set("--sw", `${bw === 9 ? 10 : 12}px`);
+      set("--zm", String(room > 0 ? Math.min(1, room / lw) : 1));
+    }
+    window.addEventListener("resize", () => { if (sharedSession) applyShareLayout(); });
+    let art = null, artFrame = 0;
+    function setupArt() {
+      cancelAnimationFrame(artFrame);
+      art = null;
+      const on = Boolean(lastShare && lastShare.ad);
+      document.body.classList.toggle("cw-art", on);
+      if (!on) return;
+      const make = (kind) => {
+        const c = document.createElement("canvas");
+        artMode = { kind, tiles: [] };
+        try { paintCanvas(c, activeTemplate, 2000); return { c, tiles: artMode.tiles }; }
+        finally { artMode = null; }
+      };
+      const enc = make("enc");
+      art = { enc: enc.c, plain: make("plain").c, blank: make("blank").c, tiles: enc.tiles };
+      const view = $("shareArt");
+      view.width = art.enc.width; view.height = art.enc.height;
+      view.getContext("2d").drawImage(art.enc, 0, 0);
+    }
+    // Chỉ dùng drawImage + requestAnimationFrame nên chạy được trên mọi trình duyệt
+    function animateArt(on) {
+      cancelAnimationFrame(artFrame);
+      const g = $("shareArt").getContext("2d"), from = on ? art.enc : art.plain, to = on ? art.plain : art.enc;
+      const rank = art.tiles.map((t) => t.x + t.y * 1.6);
+      const min = Math.min(...rank), span = Math.max(1, Math.max(...rank) - min);
+      let start = null;
+      const frame = (now) => {
+        if (start === null) start = now;
+        const time = now - start;
+        g.drawImage(from, 0, 0);
+        art.tiles.forEach((t, i) => {
+          const r = (rank[i] - min) / span;
+          const p = Math.min(1, Math.max(0, (time - (on ? r : 1 - r) * 1600) / 600));
+          if (!p) return;
+          const x = Math.floor(t.x), y = Math.floor(t.y), w = Math.ceil(t.w) + 1, h = Math.ceil(t.h) + 1;
+          g.drawImage(art.blank, x, y, w, h, x, y, w, h);
+          const wide = Math.max(1, w * Math.abs(Math.cos(p * Math.PI))), lift = Math.sin(p * Math.PI) * h * 0.25;
+          const left = x + (w - wide) / 2;
+          g.drawImage(p < 0.5 ? from : to, x, y, w, h, left, y - lift, wide, h);
+          if (p < 1) {
+            g.fillStyle = `rgba(186,230,253,${Math.sin(p * Math.PI) * 0.75})`;
+            g.fillRect(left - 1, y - lift, wide + 2, h);
+          }
+        });
+        if (time < 2200) artFrame = requestAnimationFrame(frame);
+        else g.drawImage(to, 0, 0);
+      };
+      artFrame = requestAnimationFrame(frame);
+    }
+
+    let zHandledHash = "";
+    function loadShared() {
+      const h = String(location.hash || "").trim();
+      if (/^#[sz]=/.test(h)) document.body.classList.add("cw-view");
+      const zMatch = /^#z=([A-Za-z0-9_-]+)=*(?:&|$)/.exec(h);
+      if (zMatch && zHandledHash !== h) {
+        zHandledHash = h;
+        const failZ = (msg) => {
+          if (String(location.hash || "").trim() !== h) return;
+          readout.textContent = msg; if (!sharedSession) document.body.classList.remove("cw-view");
+          renderOutput();
+        };
+        if (typeof DecompressionStream === "undefined") {
+          failZ("Tr\u00ecnh duy\u1ec7t kh\u00f4ng h\u1ed7 tr\u1ee3 link n\u00e9n #z=");
+          return true;
+        }
+        Promise.resolve(decompressFromBase64Url(zMatch[1])).then(async (jsonStr) => { if (!jsonStr) jsonStr = await cwInflateFormat(zMatch[1], "deflate"); if (!jsonStr) jsonStr = await cwInflateFormat(zMatch[1], "gzip");
+          if (String(location.hash || "").trim() !== h) return;
+          if (!jsonStr) { failZ("Link Share #z= h\u1ecfng"); return; }
+          try {
+            const st = JSON.parse(jsonStr);
+            if (!st || st.v !== 1 || typeof st.x !== "string" || !st.x) {
+              failZ("Link Share #z= kh\u00f4ng h\u1ee3p l\u1ec7");
+              return;
+            }
+            st.x = Array.from(st.x.normalize("NFC")).slice(0, SHARE_MAX).join("");
+            applyLoadedShare(st, st.x);
+          } catch (e) {
+            failZ("Link Share #z= l\u1ed7i d\u1eef li\u1ec7u");
+          }
+        });
+        return true;
       }
+      if (zMatch) return true;
+      const isState = h.startsWith("#s=");
+      const st = isState ? decodeShareState(h) : null;
+      const text = isState ? st && st.x : decodeSharePayload(h);
+      if (!text) {
+        if (isState) { readout.textContent = "Link Share h\u1ecfng"; if (!sharedSession) document.body.classList.remove("cw-view"); }
+        return false;
+      }
+      applyLoadedShare(st, text);
       return true;
     }
 
     // ---- Popup Share ----
     const shareModal = $("shareModal"), shareUrl = $("shareUrl");
 
-    function refreshShareUrl() {
-      const payload = encodeShareState({ setup: $("shareSetup").checked, hide: $("shareHide").checked, open: $("shareOpen").value });
-      shareUrl.value = `${location.href.split("#")[0]}#s=${payload}`;
-      const n = shareUrl.value.length, cut = Array.from(textInput.value.normalize("NFC")).length > SHARE_MAX;
-      $("shareInfo").textContent = `Độ dài link: ${n} ký tự${n > 1800 ? " (dài, một số app có thể cắt link)" : ""}${cut ? ` · chữ bị cắt còn ${SHARE_MAX}` : ""}`;
-      $("shareInfo").style.color = n > 1800 || cut ? "#b45309" : "";
-      $("shareStatus").textContent = "";
+    async function compressToBase64Url(str) {
+      if (typeof CompressionStream === "undefined") return null;
+      try {
+        const cs = new CompressionStream("deflate-raw");
+        const writer = cs.writable.getWriter();
+        const writeDone = writer.write(new TextEncoder().encode(str)).then(() => writer.close()).catch(() => {});
+        const buf = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        await writeDone;
+        let bin = "";
+        buf.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      } catch (e) { return null; }
     }
 
+    async function decompressFromBase64Url(b64) {
+      if (typeof DecompressionStream === "undefined") return null;
+      try {
+        const bin = atob(padB64(b64));
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        const writeDone = writer.write(bytes).then(() => writer.close()).catch(() => {});
+        const out = await new Response(ds.readable).text();
+        await writeDone;
+        return out;
+      } catch (e) { return null; }
+    }
+
+    function cwCompactShareObj(obj) {
+      if (!obj || typeof obj !== "object") return obj;
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (v === undefined || v === null || v === "") continue;
+        if (Array.isArray(v) && v.length === 0) continue;
+        if (typeof v === "object") {
+          const nested = cwCompactShareObj(v);
+          if (Object.keys(nested).length === 0) continue;
+          out[k] = nested;
+        } else {
+          out[k] = v;
+        }
+      }
+      return out;
+    }
+
+    async function cwDeflateFormat(str, fmt) {
+      if (typeof CompressionStream === "undefined") return null;
+      try {
+        const cs = new CompressionStream(fmt);
+        const writer = cs.writable.getWriter();
+        const writeDone = writer.write(new TextEncoder().encode(str)).then(() => writer.close()).catch(() => {});
+        const buf = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        await writeDone;
+        let bin = "";
+        buf.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function cwInflateFormat(b64, fmt) {
+      if (typeof DecompressionStream === "undefined") return null;
+      try {
+        const bin = atob(padB64(b64));
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        const ds = new DecompressionStream(fmt);
+        const writer = ds.writable.getWriter();
+        const writeDone = writer.write(bytes).then(() => writer.close()).catch(() => {});
+        const out = await new Response(ds.readable).text();
+        await writeDone;
+        return out;
+      } catch (e) {
+        return null;
+      }
+    }
+    const CW_SHARE_API = "https://chromatic-share.dieannam177.workers.dev";
+
+    async function cwCreateShortUrl(baseUrl, jsonStr) {
+      try {
+        const res = await fetch(CW_SHARE_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: jsonStr,
+        });
+        if (!res.ok) return null;
+        const { id } = await res.json();
+        return id ? `${baseUrl}?id=${id}` : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function cwLoadByShortId() {
+      const id = new URLSearchParams(location.search).get("id");
+      if (!id) return null;
+      try {
+        const res = await fetch(`${CW_SHARE_API}?id=${encodeURIComponent(id)}`);
+        if (!res.ok) return null;
+        return await res.text();
+      } catch (e) {
+        return null;
+      }
+    }
+    let shareSeq = 0;
+    async function refreshShareUrl() {
+      const seq = ++shareSeq; shareUrl.value = "";
+      const base = location.href.split("#")[0];
+      const infoEl = $("shareInfo");
+      const statusEl = $("shareStatus");
+      let jsonStr, rawB64;
+      try {
+        jsonStr = buildShareJson();
+        const pass = $("sharePass").value;
+        if (pass) {
+          const data = JSON.parse(jsonStr);
+          data.lock = await makeLock(pass);
+          if (seq !== shareSeq) return;
+          jsonStr = JSON.stringify(data);
+        }
+        rawB64 = encodeBase64Url(jsonStr);
+      } catch (e) {
+        console.error("Share encode error:", e);
+        shareUrl.value = "";
+        infoEl.textContent = "L\u1ed7i t\u1ea1o link Share: " + (e && e.message ? e.message : e);
+        infoEl.style.color = "#b91c1c";
+        return;
+      }
+      const cut = Array.from(textInput.value.normalize("NFC")).length > SHARE_MAX;
+      const showInfo = (url, compressed) => {
+        const n = url.length;
+        infoEl.textContent = `M\u00e3 share (${compressed ? "\u0111\u00e3 n\u00e9n" : "chu\u1ea9n"}): ${n} k\u00fd t\u1ef1${cut ? ` \u00b7 ch\u1eef b\u1ecb c\u1eaft c\u00f2n ${SHARE_MAX}` : ""}`;
+        infoEl.style.color = n > 1800 || cut ? "#b45309" : "";
+      };
+      let url = `${base}#s=${rawB64}`;
+      shareUrl.value = url;
+      showInfo(url, false);
+      statusEl.textContent = "";
+      const compactJson = JSON.stringify(cwCompactShareObj(JSON.parse(jsonStr)));
+      const compactB64 = encodeBase64Url(compactJson);
+      if (compactB64.length < rawB64.length) {
+        rawB64 = compactB64;
+        url = `${base}#s=${rawB64}`;
+        shareUrl.value = url;
+        showInfo(url, false);
+      }
+      if (typeof CompressionStream !== "undefined") {
+        const candidates = await Promise.all([
+          compressToBase64Url(compactJson),
+          cwDeflateFormat(compactJson, "deflate"),
+          cwDeflateFormat(compactJson, "gzip")
+        ]);
+        if (seq !== shareSeq) return;
+        const best = candidates.filter(Boolean).sort((a, b) => a.length - b.length)[0];
+        if (best && best.length < rawB64.length) {
+          url = `${base}#z=${best}`;
+          shareUrl.value = url;
+          showInfo(url, true);
+        }
+      }
+      const shortUrl = await cwCreateShortUrl(base, compactJson);
+      if (seq !== shareSeq) return;
+      if (shortUrl) {
+        url = shortUrl;
+        shareUrl.value = url;
+        showInfo(url, true);
+      }
+    }
+    
+
     function openShareModal() {
-      if (!textInput.value) { readout.textContent = "Chưa có chữ để Share"; return; }
-      $("shareHide").checked = peeking || textInput.hidden;
+      if (!textInput.value) { readout.textContent = "Ch\u01b0a c\u00f3 ch\u1eef \u0111\u1ec3 Share"; return; }
+      $("sharePass").value = "";
       refreshShareUrl();
       shareModal.classList.add("open");
       $("btnShareCopy").focus();
@@ -3449,28 +5187,314 @@
     $("btnShareX").addEventListener("click", closeShareModal);
     shareModal.addEventListener("click", (e) => { if (e.target === shareModal) closeShareModal(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeShareModal(); });
-    ["shareSetup", "shareHide", "shareOpen"].forEach((id) => $(id).addEventListener("change", refreshShareUrl));
+    $("sharePass").addEventListener("input", refreshShareUrl);
+    $("shareDesign").addEventListener("change", refreshShareUrl);
     $("btnShareCopy").addEventListener("click", async () => {
+      if (!shareUrl.value) { $("shareStatus").textContent = "Ch\u01b0a c\u00f3 link \u0111\u1ec3 copy."; return; }
       try {
-        await navigator.clipboard.writeText(shareUrl.value);
-        $("shareStatus").textContent = "Đã copy link Share!";
-      } catch (e) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl.value);
+          $("shareStatus").textContent = "\u0110\u00e3 copy link Share!";
+          return;
+        }
+      } catch (e) {}
+      try {
+        shareUrl.focus();
         shareUrl.select();
-        $("shareStatus").textContent = "Không copy được, hãy copy thủ công.";
-      }
+        if (shareUrl.setSelectionRange) shareUrl.setSelectionRange(0, shareUrl.value.length);
+        if (document.execCommand && document.execCommand("copy")) {
+          $("shareStatus").textContent = "\u0110\u00e3 copy link Share!";
+          return;
+        }
+      } catch (e) {}
+      shareUrl.select();
+      $("shareStatus").textContent = "Kh\u00f4ng t\u1ef1 copy \u0111\u01b0\u1ee3c, h\u00e3y nh\u1ea5n Ctrl+C.";
     });
 
-    btnReveal.addEventListener("click", () => setSecret(false));
-    window.addEventListener("hashchange", loadShared);
+          // SHA-256 thuan JS, dung khi thieu crypto.subtle
+    function sha256js(bytes) {
+      const K = [], H = [], frac = (x) => ((x - Math.floor(x)) * 4294967296) | 0;
+      for (let n = 2; K.length < 64; n++) {
+        let prime = true;
+        for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+        if (!prime) continue;
+        if (H.length < 8) H.push(frac(Math.sqrt(n)));
+        K.push(frac(Math.cbrt(n)));
+      }
+      const size = (((bytes.length + 8) >> 6) + 1) * 64, buf = new Uint8Array(size), view = new DataView(buf.buffer);
+      buf.set(bytes);
+      buf[bytes.length] = 128;
+      view.setUint32(size - 4, bytes.length * 8);
+      const rot = (x, n) => (x >>> n) | (x << (32 - n)), w = new Int32Array(64);
+      for (let o = 0; o < size; o += 64) {
+        for (let i = 0; i < 64; i++) {
+          if (i < 16) w[i] = view.getInt32(o + i * 4);
+          else {
+            const x = w[i - 15], y = w[i - 2];
+            w[i] = w[i - 16] + (rot(x, 7) ^ rot(x, 18) ^ (x >>> 3)) + w[i - 7] + (rot(y, 17) ^ rot(y, 19) ^ (y >>> 10));
+          }
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+          const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+          const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+      }
+      const out = new Uint8Array(32), ov = new DataView(out.buffer);
+      H.forEach((v, i) => ov.setInt32(i * 4, v));
+      return out;
+    }
+
+    const toHex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    async function hashPass(salt, pass) {
+      const bytes = new TextEncoder().encode(salt + ":" + pass.normalize("NFC"));
+      if (window.crypto && crypto.subtle) return toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+      return toHex(sha256js(bytes));
+    }
+    async function makeLock(pass) {
+      const salt = toHex(crypto.getRandomValues(new Uint8Array(12)));
+      return { s: salt, h: await hashPass(salt, pass) };
+    }
+
+    let viewLock = 0, unlocked = true, decodeTimers = [], decodeAnims = [], decoded = false;
+    function clearDecode() {
+      decodeTimers.forEach(clearTimeout);
+      decodeAnims.forEach((x) => x.cancel());
+      decodeTimers = []; decodeAnims = [];
+      decoded = false;
+      btnReveal.textContent = "Giải mã";
+      cancelAnimationFrame(artFrame);
+      if (art) $("shareArt").getContext("2d").drawImage(art.enc, 0, 0);
+    }
+    function resetView(lock) {
+      clearDecode();
+      viewLock = lock || 0;
+      unlocked = !viewLock;
+      $("viewPassRow").hidden = true;
+      $("viewPass").value = $("viewMsg").textContent = "";
+    }
+
+    function toggleDecode() {
+      decodeTimers.forEach(clearTimeout);
+      decodeAnims.forEach((x) => x.cancel());
+      decodeTimers = []; decodeAnims = [];
+      decoded = !decoded;
+      const on = decoded, bars = Array.from(canvasOutput.querySelectorAll(".glyph-bar"));
+      btnReveal.textContent = on ? "\u21ba V\u1ec1 m\u1ea3nh m\u00e0u" : "Gi\u1ea3i m\u00e3";
+      if (art) { animateArt(on); return; }
+      if (!canvasOutput.animate) {
+        bars.forEach((bar) => flipBar(bar, on, true));
+        return;
+      }
+      // Sóng chéo theo vị trí thật của từng mảnh
+      const rank = bars.map((bar) => bar.offsetLeft + bar.offsetTop * 2.2);
+      const min = Math.min(...rank), span = Math.max(1, Math.max(...rank) - min);
+      const P = "perspective(240px) ";
+      bars.forEach((bar, i) => {
+        const r = (rank[i] - min) / span;
+        decodeTimers.push(setTimeout(() => {
+          const out = bar.animate([
+            { transform: P + "rotateY(0deg)", filter: "brightness(1)", boxShadow: "0 0 0 0 transparent" },
+            { transform: P + "rotateY(90deg)", filter: "brightness(2.2) saturate(1.6)", boxShadow: "-2px 0 0 0 #fff, 0 0 10px 3px #7dd3fc" }
+          ], { duration: 170, easing: "ease-in", fill: "forwards" });
+          decodeAnims.push(out);
+          out.onfinish = () => {
+            flipBar(bar, on, true);
+            out.cancel();
+            decodeAnims.push(bar.animate([
+              { transform: P + "rotateY(-90deg) translateY(-3px)", filter: "brightness(2.4) hue-rotate(60deg)", boxShadow: "2px 0 0 0 #fff, 0 0 12px 3px #7dd3fc" },
+              { transform: P + "rotateY(14deg) translateY(1px)", filter: "brightness(1.35) hue-rotate(0deg)", offset: 0.7 },
+              { transform: P + "rotateY(0deg)", filter: "brightness(1)", boxShadow: "0 0 0 0 transparent" }
+            ], { duration: 340, easing: "ease-out" }));
+          };
+        }, (on ? r : 1 - r) * 1300));
+      });
+    }
+
+    async function onReveal() {
+      if (!document.body.classList.contains("cw-view")) { setSecret(false); return; }
+      if (unlocked) { toggleDecode(); return; }
+      const row = $("viewPassRow"), input = $("viewPass"), msg = $("viewMsg"), lock = viewLock;
+      if (row.hidden || !input.value) {
+        row.hidden = false;
+        msg.textContent = "Nh\u1eadp m\u1eadt kh\u1ea9u r\u1ed3i b\u1ea5m Gi\u1ea3i m\u00e3.";
+        input.focus();
+        return;
+      }
+      const ok = (await hashPass(String(lock.s), input.value)) === lock.h;
+      if (lock !== viewLock || unlocked) return;
+      if (!ok) { msg.textContent = "Sai m\u1eadt kh\u1ea9u."; input.select(); return; }
+      unlocked = true;
+      row.hidden = true;
+      toggleDecode();
+    }
+    btnReveal.addEventListener("click", (e) => { e.stopImmediatePropagation(); onReveal(); }, true);
+    $("viewPass").addEventListener("keydown", (e) => { if (e.key === "Enter") onReveal(); });
+window.addEventListener("hashchange", loadShared);
+    const letterColorPicker = document.getElementById("letterColorPicker");
+    const btnLetterColorReset = document.getElementById("btnLetterColorReset");
+    try {
+      const savedLetterColor = localStorage.getItem(LETTER_COLOR_KEY);
+      if (savedLetterColor && /^#[0-9a-fA-F]{6}$/.test(savedLetterColor)) {
+        applyLetterPalette(savedLetterColor, false);
+        if (letterColorPicker) letterColorPicker.value = savedLetterColor;
+      }
+    } catch (e) {}
+    if (letterColorPicker) {
+      letterColorPicker.addEventListener("input", (e) => applyLetterPalette(e.target.value, true));
+    }
+    if (btnLetterColorReset) {
+      btnLetterColorReset.addEventListener("click", () => {
+        if (letterColorPicker) letterColorPicker.value = DEFAULT_LETTER_HEX;
+        applyLetterPalette(DEFAULT_LETTER_HEX, true);
+      });
+    }
     buildKeyDrawer();
     let draft = null;
     try { draft = localStorage.getItem(DRAFT_KEY); } catch (e) { /* bỏ qua */ }
     textInput.value = draft || "Hello, XP!\n0123456789";
-    if (!loadShared()) {
+    const shortIdParam = new URLSearchParams(location.search).get("id");
+    if (shortIdParam && !location.hash) {
+      document.body.classList.add("cw-view");
+      console.log("[CW] Dang tai shortId:", shortIdParam);
+      cwLoadByShortId().then((jsonStr) => {
+        if (!jsonStr) {
+          console.error("[CW] Khong tai duoc JSON cho id:", shortIdParam);
+          document.body.classList.remove("cw-view");
+          readout.textContent = "Link Share không tồn tại";
+          renderOutput();
+          return;
+        }
+        const b64 = encodeBase64Url(jsonStr);
+        location.hash = "#s=" + b64;
+        location.reload();
+      });
+    } else if (!loadShared()) {
       renderOutput();
       if (/[#&]c=/.test(location.hash)) readout.textContent = "Link hỏng";
       if (location.hash.startsWith("#s=")) readout.textContent = "Link Share hỏng";
     }
+  
+    // === 2-COLUMN STUDIO LAYOUT ===
+    (() => {
+      const splitModal = (modalId, leftNodes, rightNodes) => {
+        const body = document.querySelector("#" + modalId + " .export-body");
+        if (!body || body.classList.contains("split-studio")) return;
+        const left = document.createElement("div");
+        left.className = "studio-pane studio-left";
+        const right = document.createElement("div");
+        right.className = "studio-pane studio-right";
+        leftNodes.filter(Boolean).forEach((el) => left.appendChild(el));
+        rightNodes.filter(Boolean).forEach((el) => right.appendChild(el));
+        body.append(left, right);
+        body.classList.add("split-studio");
+      };
+
+      // Export Image Modal
+      const expBody = document.querySelector("#exportModal .export-body");
+      if (expBody) {
+        const expPreviewWrap = expBody.querySelector("#exportPreviewCanvas")?.parentElement;
+        const expTpl = expBody.querySelector("#templateStrip");
+        const expActions = expBody.querySelector(".action-bar");
+        const expLeft = [expPreviewWrap, expTpl, expActions];
+        const expRight = Array.from(expBody.children).filter((el) => !expLeft.includes(el));
+        splitModal("exportModal", expLeft, expRight);
+      }
+
+      // Export Video Modal
+      const vidBody = document.querySelector("#videoModal .export-body");
+      if (vidBody) {
+        const vidCanvas = vidBody.querySelector("#videoPreviewCanvas");
+        const vidTpl = vidBody.querySelector("#videoTemplates");
+        const vidActions = vidBody.querySelector("#videoActions");
+        const vidStatus = vidBody.querySelector("#videoStatus");
+        const vidLeft = [vidCanvas, vidTpl, vidActions, vidStatus];
+        const vidRight = Array.from(vidBody.children).filter((el) => !vidLeft.includes(el));
+        splitModal("videoModal", vidLeft, vidRight);
+      }
+    })();
+  
+        // === ROOMY INPUT & LIVE DECODE ===
+    (() => {
+      const textarea = document.querySelector("textarea");
+      const canvasBox = document.getElementById("canvasOutput");
+      if (!textarea || !canvasBox) return;
+
+      const allBtns = Array.from(document.querySelectorAll("button"));
+      const anchorBtn =
+        allBtns.find((b) => /share/i.test(b.textContent || "")) ||
+        allBtns.find((b) => /video/i.test(b.textContent || "")) ||
+        allBtns.find((b) => /ảnh|anh/i.test(b.textContent || ""));
+      if (!anchorBtn) return;
+
+      document.querySelectorAll(".cw-decode-btn").forEach((el) => el.remove());
+      document.querySelectorAll(".cw-decode-overlay").forEach((el) => el.remove());
+      document.getElementById("cw-decode-style")?.remove();
+
+      const decodeBtn = document.createElement("button");
+      decodeBtn.type = "button";
+      decodeBtn.className = (anchorBtn.className || "xp-btn") + " cw-decode-btn";
+      decodeBtn.textContent = "Th\u1eed gi\u1ea3i m\u00e3";
+      anchorBtn.insertAdjacentElement("afterend", decodeBtn);
+
+      let isDecoding = false;
+      let timers = [];
+
+      const clearTimers = () => {
+        timers.forEach((id) => clearTimeout(id));
+        timers = [];
+      };
+
+      const resetDecode = () => {
+        clearTimers();
+        isDecoding = false;
+        decodeBtn.classList.remove("active");
+        decodeBtn.textContent = "Th\u1eed gi\u1ea3i m\u00e3";
+        if (typeof setPeek === "function") setPeek(false);
+        if (typeof renderOutput === "function") renderOutput();
+      };
+
+      const runDecode = () => { window.cwRunDecode = runDecode;
+        const bars = Array.from(canvasBox.querySelectorAll(".glyph-bar"));
+        if (!bars.length) return;
+
+        clearTimers();
+        isDecoding = true;
+        decodeBtn.classList.add("active");
+        decodeBtn.textContent = "\u21ba V\u1ec1 m\u1ea3nh m\u00e0u";
+
+        const stepMs = Math.max(12, Math.min(35, Math.round(1400 / bars.length)));
+        bars.forEach((bar, i) => {
+          const t = setTimeout(() => {
+            if (!isDecoding) return;
+            const ch = bar.dataset.ch || bar.textContent || "";
+            bar.style.transform = "rotateX(90deg) scaleY(0.2)";
+            const t2 = setTimeout(() => {
+              if (!isDecoding) return;
+              bar.classList.add("peek");
+              bar.textContent = ch;
+              bar.style.color = plainInk();
+              bar.style.background = "transparent";
+              bar.style.transform = "rotateX(0deg) scaleY(1)";
+            }, 90);
+            timers.push(t2);
+          }, i * stepMs);
+          timers.push(t);
+        });
+      };
+
+      decodeBtn.addEventListener("click", () => {
+        if (isDecoding) resetDecode();
+        else runDecode();
+      });
+
+      textarea.addEventListener("input", (e) => {
+        if (document.body.classList.contains("cw-share-readonly")) { e.preventDefault(); return; }
+        if (isDecoding) resetDecode();
+      });
+    })();
   </script>
 </body>
 </html>
